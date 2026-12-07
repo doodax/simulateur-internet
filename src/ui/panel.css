@@ -23,6 +23,13 @@
 .panel ol.following li { color: #c9d1dc; }
 .panel ol.following li.current { color: #fff; font-weight: 700; }
 .panel .fact { border-left: 4px solid #3dd5f3; padding-left: 12px; }
+/* Encadré (« ### Titre » + liste) et avertissement (« > ») du texte des fiches */
+.panel .box { margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; background: #142544; }
+.panel .box h4 { margin: 0 0 6px; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffc233; }
+.panel .box ul { margin: 0; padding-left: 20px; }
+.panel .box li { margin-bottom: 2px; }
+.panel .warning { padding: 10px 14px; border-radius: 10px; border-left: 4px solid #ff5a36; background: #2a1720; }
+.panel .warning::before { content: "⚠ "; color: #ff8a75; }
 .panel .small { font-size: 15px; color: #c9d1dc; }
 .panel h3 { margin: 14px 0 6px; font-size: 18px; }
 .panel dl { margin: 0 0 10px; font-size: 16px; }

@@ -1,5 +1,5 @@
 // Contrat entre le moteur du récit et une scène.
-// Pour brancher une nouvelle scène (ex. la vraie vue « lieu ») : écrire un module qui
+// Pour brancher une nouvelle scène (ex. la vraie vue « paquet ») : écrire un module qui
 // renvoie un objet Scene, puis l'ajouter au registre (src/scenes/index.ts). Le moteur ne change pas.
 import type { GlobeScene } from '../globe/globe';
 import type { Step } from '../story/fiche';

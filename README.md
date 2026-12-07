@@ -33,6 +33,7 @@ npm run verifier   # construire dist/, puis dérouler le récit 0 → 10 → 0 d
 `npm run build` échoue si une fiche de `content/steps/` est invalide (champ manquant, identifiant inconnu…),
 avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge (installé sur Windows)
 sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
+vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes et paquets de la fiche),
 teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
 On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
 
@@ -97,11 +98,39 @@ Premier paragraphe.
 Deuxième paragraphe.
 ```
 
-Champs facultatifs : `parametres` (pour la scène `lieu` : `lieu` et `personne`), `trajet.revelation: suivre`
+Champs facultatifs : `trajet.revelation: suivre`
 (la caméra suit les segments un par un, comme à l'étape 0), `copies` (numéros des copies de la photo
 créées à cette étape, pour le compteur à venir), `fait`, `source` (`label` et `url`),
 `simplification`, `duree` (secondes, en mode lecture).
 Les identifiants de lieux, de segments et de vocabulaire doivent exister dans `content/` : sinon le build échoue.
+
+Une fiche de la scène `lieu` (vue rapprochée du café ou de l'hôtel) décrit ce que montre le dessin :
+
+```yaml
+scene: lieu
+parametres: { lieu: cafe, paquets: envoi }   # lieu : cafe ou hotel ; paquets : envoi, reception, ou absent
+objets: [telephone, borne, routeur, fibre, curieux]   # objets dessinés
+etiquettes:                                   # facultatif : texte affiché à côté d'un objet de la liste
+  telephone: "Téléphone d'Alice"
+  routeur: "Routeur du café"
+```
+
+Le mur, le sol et une table sont toujours dessinés ; le café ajoute un comptoir et une fenêtre sur la rue,
+l'hôtel un lit et une fenêtre sur une ville la nuit. Les paquets circulent entre le téléphone et la borne
+(il faut ces deux objets). Le build refuse un lieu, un objet ou une valeur de `paquets` inconnus,
+et une étiquette pour un objet qui n'est pas dans `objets`.
+
+Le texte accepte aussi deux mises en forme, pour le panneau :
+
+```markdown
+### Ce que le curieux voit
+- Qu'Alice utilise WhatsApp
+- L'heure de l'envoi
+
+> Le vrai danger : un faux point d'accès.
+```
+
+Un titre `###` suivi d'une liste `- …` forme un encadré ; une ligne qui commence par `>` est un avertissement.
 
 ### Code
 
@@ -120,10 +149,15 @@ Les identifiants de lieux, de segments et de vocabulaire doivent exister dans `c
   Il ne connaît que le contrat `Scene` et ne dépend d'aucune vue en particulier.
 - `src/scenes/types.ts` : contrat d'une scène (`enter` à chaque étape, `leave` quand on change de scène).
 - `src/scenes/globe.ts` : scène globe (caméra, segments visibles ou en évidence, révélation du trajet de l'étape 0).
-- `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites.
-- `src/scenes/index.ts` : registre des scènes. Pour brancher une vraie scène (`lieu`, `paquet`),
+- `src/scenes/lieu/` : scène « lieu » (café, hôtel), illustration SVG en aplat d'après
+  `docs/maquettes/cafe-illustration.html`. `style.ts` : couleurs (palette du globe) et tailles ;
+  `dessin.ts` : décor, variantes, objets et point d'accroche de chaque étiquette ;
+  `index.ts` : cadrage à droite du panneau, étiquettes de la fiche, paquets animés.
+- `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites (aujourd'hui `paquet`).
+- `src/scenes/index.ts` : registre des scènes. Pour brancher une nouvelle scène (`paquet`),
   écrire le fichier puis l'ajouter à `implementations` : ni le moteur ni les fiches ne changent.
-- `src/ui/panel.ts` : panneau de texte, vocabulaire et boutons ; met en évidence le segment que montre la caméra.
+- `src/ui/panel.ts` : panneau de texte (paragraphes, encadrés, avertissements), vocabulaire et boutons ;
+  met en évidence le segment que montre la caméra.
 - `scripts/verifier-recit.mjs` : vérification dans Edge (`npm run verifier`).
 
 Dépendances :

@@ -1,0 +1,14 @@
+/* Scène « lieu » : le SVG couvre tout l'écran ; son cadrage (viewBox) est calculé en JS
+   pour placer le dessin dans la place laissée par le panneau */
+.scene-lieu { position: absolute; inset: 0; overflow: hidden; }
+.scene-lieu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lieu-label {
+  position: absolute;
+  max-width: 12em; /* une étiquette longue passe sur deux lignes */
+  padding: 0.3em 0.8em;
+  border: 2px solid;
+  border-radius: 0.9em;
+  font: 600 16px/1.2 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}

@@ -4,7 +4,12 @@ titre: "Chez Bob, à Montréal"
 niveau: 4
 vue: rapprochee
 scene: lieu
-parametres: { lieu: hotel, personne: Bob }
+parametres: { lieu: hotel, paquets: reception }
+objets: [telephone, borne, routeur, fibre]
+etiquettes:
+  telephone: "Téléphone de Bob"
+  borne: "Borne Wi-Fi de l'hôtel"
+  fibre: "Fibre depuis le fournisseur d'accès"
 vocabulaire: [dechiffrement, accuse-de-reception]
 copies: [3]
 ---

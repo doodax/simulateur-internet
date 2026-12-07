@@ -80,6 +80,10 @@ et jusqu'à 30 jours sur le serveur Meta. Même « Supprimer pour tous » n'effa
 - Le serveur Meta a une position symbolique en Europe ; le câble (Amitié) et ses points d'atterrissement sont réels.
 - Le câble est un choix plausible : on ne peut pas savoir quel câble un paquet emprunte.
 - Alice et Bob sont sur Android ; sur iPhone, l'enjeu est le même avec iCloud.
+- Étape 4 : on suppose un Wi-Fi ouvert classique, sans chiffrement de la liaison radio.
+  Certains réseaux ouverts récents (Wi-Fi Enhanced Open) chiffrent cette liaison. <!-- À VÉRIFIER -->
+- Vues rapprochées (café, hôtel) : illustrations schématiques, sans personnages ; la fenêtre de l'hôtel
+  montre une ville générique, pas Montréal.
 
 ## Faits vérifiés et sources
 

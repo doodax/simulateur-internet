@@ -4,7 +4,11 @@ titre: "Alice envoie la photo"
 niveau: 4
 vue: rapprochee
 scene: lieu
-parametres: { lieu: cafe, personne: Alice }
+parametres: { lieu: cafe }
+objets: [telephone, borne, routeur, fibre]
+etiquettes:
+  telephone: "Téléphone d'Alice"
+  borne: "Borne Wi-Fi du café"
 vocabulaire: [application, fichier, octet]
 copies: [1]
 ---

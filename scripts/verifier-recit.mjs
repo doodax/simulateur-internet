@@ -1,17 +1,28 @@
 // Vérification du récit dans un vrai navigateur (Microsoft Edge installé, piloté par playwright-core).
 // Ouvre dist/index.html comme simple fichier (sans serveur), puis :
 //   - parcourt toutes les fiches 0 → 10 → 0 au clavier (flèches, Page précédente / suivante) ;
+//   - vérifie que chaque fiche s'affiche avec la bonne scène : globe, lieu (variante, étiquettes
+//     et paquets de la fiche) ou écran provisoire « Vue à venir » ;
 //   - vérifie qu'Espace et Entrée sur un bouton qui a le focus n'avancent que d'une étape ;
 //   - vérifie la lecture automatique et la pause ;
 //   - relève toute erreur de la console.
 // Usage : npm run verifier            (construit dist/ puis vérifie)
 //         node scripts/verifier-recit.mjs [dossier-captures]
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { knownIds, parseSteps } from '../src/story/fiche.ts'; // Node lit le TypeScript sans compilation
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Les fiches, lues comme le fait l'application : ce qu'on doit voir à l'écran
+const json = (f) => JSON.parse(readFileSync(join(root, 'content', f), 'utf8'));
+const stepsDir = join(root, 'content', 'steps');
+const files = Object.fromEntries(
+  readdirSync(stepsDir).filter((f) => f.endsWith('.md')).map((f) => [f, readFileSync(join(stepsDir, f), 'utf8')]),
+);
+const { steps } = parseSteps(files, knownIds(json('places.json'), json('route.json'), json('glossary.json')));
 const page_ = join(root, 'dist', 'index.html');
 if (!existsSync(page_)) {
   console.error('dist/index.html introuvable : lancer d\'abord npm run build.');
@@ -45,10 +56,38 @@ const counter = () => page.textContent('.panel .counter');
 const title = () => page.textContent('.panel h2');
 const shot = async (name) => captures && page.screenshot({ path: join(captures, `${name}.png`) });
 
+// Ce que montre la scène affichée, comparé à ce que demande la fiche
+const sceneState = () => page.evaluate(() => {
+  const lieu = document.querySelector('.scene-lieu');
+  return {
+    lieu: lieu?.dataset.lieu ?? null,
+    labels: [...document.querySelectorAll('.lieu-label')].map((l) => l.textContent),
+    paquets: document.querySelectorAll('.scene-lieu animateMotion').length,
+    placeholder: !!document.querySelector('.scene-placeholder'),
+  };
+});
+const sceneProblems = [];
+async function checkScene(step) {
+  const s = await sceneState();
+  const where = `${step.fichier} (scène ${step.scene})`;
+  if (step.scene === 'lieu') {
+    if (s.lieu !== step.parametres.lieu) sceneProblems.push(`${where} : lieu « ${s.lieu} » au lieu de « ${step.parametres.lieu} »`);
+    const expected = Object.values(step.etiquettes);
+    if (JSON.stringify(s.labels) !== JSON.stringify(expected)) sceneProblems.push(`${where} : étiquettes ${JSON.stringify(s.labels)}`);
+    if ((s.paquets > 0) !== Boolean(step.parametres.paquets)) sceneProblems.push(`${where} : ${s.paquets} paquet(s) animé(s)`);
+    if (s.placeholder) sceneProblems.push(`${where} : écran « Vue à venir » affiché`);
+  } else if (step.scene === 'globe') {
+    if (s.lieu || s.placeholder) sceneProblems.push(`${where} : une vue rapprochée couvre le globe`);
+  } else if (!s.placeholder) {
+    sceneProblems.push(`${where} : écran « Vue à venir » attendu`);
+  }
+}
+
 // 1. Aller 0 → 10 au clavier, puis retour 10 → 0
 const first = await counter();
 check(first === 'Étape 0 / 10 (1/3)', `départ : « ${first} »`);
 const seen = [first];
+await checkScene(steps[0]);
 for (let i = 0; i < 30; i++) {
   const before = await counter();
   await page.keyboard.press(i % 2 ? 'PageDown' : 'ArrowRight');
@@ -56,13 +95,17 @@ for (let i = 0; i < 30; i++) {
   const after = await counter();
   if (after === before) break; // dernière fiche
   seen.push(after);
-  if (after === 'Étape 1 / 10') await shot('01-vue-a-venir');
+  await checkScene(steps[seen.length - 1]);
+  const step = steps[seen.length - 1];
+  if (step.scene !== 'globe') await shot(step.fichier.replace(/\.md$/, ''));
   if (after === 'Étape 8 / 10') await sleep(1200), await shot('08-cable');
 }
 const total = seen.length;
-check(seen.at(-1) === 'Étape 10 / 10', `aller : ${total} fiches, arrivée « ${seen.at(-1)} »`);
+check(total === steps.length && seen.at(-1) === 'Étape 10 / 10', `aller : ${total} fiches sur ${steps.length}, arrivée « ${seen.at(-1)} »`);
 check(new Set(seen).size === total, 'aller : chaque fiche affichée une seule fois');
 console.log(`  ${seen.join(' → ')}`);
+check(sceneProblems.length === 0, `scènes : chaque fiche affiche la scène demandée (lieu : variante, étiquettes, paquets)`);
+for (const p of sceneProblems) console.log(`  ${p}`);
 
 const back = [seen.at(-1)];
 for (let i = 0; i < total - 1; i++) {

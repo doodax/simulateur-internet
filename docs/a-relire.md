@@ -1,7 +1,7 @@
 # À relire et à vérifier
 
 Liste de tous les points qui attendent une relecture de l'enseignant, pour avoir une vue d'ensemble.
-Mise à jour : 7 décembre 2026 (moteur du récit, étapes 0 à 10).
+Mise à jour : 7 décembre 2026 (moteur du récit, étapes 0 à 10 ; scène « lieu » des étapes 1, 4 et 9).
 
 Pour retrouver les marqueurs dans le dépôt :
 
@@ -23,8 +23,11 @@ Chaque fait non encore sourcé porte un commentaire `<!-- À VÉRIFIER -->` just
 | [ ] `02-compression-chiffrement.md` | « de quelques mégaoctets à environ 200 kilooctets » | taille réelle après compression par WhatsApp |
 | [ ] `02-compression-chiffrement.md` | « la chiffre avec une clé que seul Bob pourra utiliser » | source sur le chiffrement de bout en bout des photos WhatsApp |
 | [ ] `03-paquets.md` | « environ 150 paquets » | ordre de grandeur, cohérent avec ≈ 200 ko |
-| [ ] `04-wifi-cafe.md` | « un curieux […] peut voir qu'Alice utilise WhatsApp, mais pas la photo » | ce qu'un voisin voit vraiment sur un Wi-Fi ouvert, et par quel moyen |
-| [ ] `04-wifi-cafe.md` | « Le vrai danger : un faux point d'accès. » | expliquer et sourcer le risque |
+| [ ] `04-wifi-cafe.md` | encadré « Ce que le curieux voit » : WhatsApp, heure de l'envoi, quantité de données | ce qu'un voisin voit vraiment sur un Wi-Fi ouvert non chiffré, et par quel moyen |
+| [ ] `04-wifi-cafe.md` | « Des adresses techniques du téléphone (adresse MAC, souvent aléatoire, et adresse IP privée) » | formulation de l'enseignant, à sourcer |
+| [ ] `04-wifi-cafe.md` | encadré « Ce qu'il ne voit pas » : la photo, le texte, « Que la photo est destinée à Bob » | formulation de l'enseignant : le curieux voit seulement que le téléphone échange avec des serveurs de WhatsApp ; à sourcer |
+| [ ] `04-wifi-cafe.md` | simplification « On suppose un Wi-Fi ouvert classique […] (Wi-Fi Enhanced Open) chiffrent cette liaison. » | formulation de l'enseignant, à sourcer (aussi dans `docs/scenario.md`) |
+| [ ] `04-wifi-cafe.md` | « Le vrai danger : un faux point d'accès, par exemple nommé « Starbucks_Free » […] » | expliquer et sourcer le risque ; le nom est un exemple (repris de la maquette) |
 | [ ] `06-serveur-meta.md` | « le lien vers la photo et la clé » | fonctionnement réel de l'envoi des médias |
 | [ ] `06-serveur-meta.md` | « Meta […] sait qui écrit à qui, et quand » | métadonnées connues de Meta ; source |
 | [ ] `07-notification-push.md` | « réveillé par le service de notifications de Google » | WhatsApp sur Android passe bien par ce service ; source |
@@ -66,6 +69,9 @@ Les 33 définitions sont marquées `"aVerifier": true`. Elles ont été rédigé
 - [ ] **Questions à discuter** ajoutées au texte, reprises de la colonne « Enjeu » du scénario :
   « qui détient les clés ? » (2), « qui possède les câbles ? Que se passe-t-il s'ils sont coupés ? » (8).
 - [ ] **Mode lecture** : 15 secondes par étape après son animation (réglable fiche par fiche avec `duree`).
+- [ ] **Vues rapprochées** (étapes 1, 4, 9) : objets et étiquettes de chaque fiche ; pas de paquets à l'étape 1
+  (la photo n'est pas encore partie), paquets de la borne vers le téléphone à l'étape 9 (réception) ;
+  phrase ajoutée à l'étape 4 : « Un curieux assis à la table voisine peut capter les ondes. »
 
 ## 5. Points ouverts du scénario (`docs/scenario.md`, « À vérifier »)
 
@@ -87,7 +93,7 @@ Les 33 définitions sont marquées `"aVerifier": true`. Elles ont été rédigé
 
 Pas à relire, mais utile pour la vue d'ensemble :
 
-- Vues rapprochées « lieu » (café d'Alice, hôtel de Bob) et « paquet » : écran provisoire « Vue à venir ».
+- Vue rapprochée « paquet » (étapes 2 et 3) : écran provisoire « Vue à venir ».
 - Étapes 7 et 10 : les trajets vers Google (notification, sauvegardes) ne sont pas encore dessinés.
 - Compteur de copies de la photo (le champ `copies` des fiches est prêt) et question finale.
 - Bouton « Ce que l'on simplifie » qui regroupe toutes les simplifications.

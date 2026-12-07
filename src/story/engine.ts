@@ -8,7 +8,7 @@ import { sceneFor } from '../scenes';
 import css from '../scenes/scenes.css?inline';
 import type { Scene } from '../scenes/types';
 import { createPanel, type PanelContent, type Position } from '../ui/panel';
-import type { Step } from './fiche';
+import { frenchSpaces, type Step } from './fiche';
 
 const DEFAULT_DUREE_S = 15; // mode lecture : temps passé sur une étape après son animation, si la fiche ne le précise pas
 
@@ -37,7 +37,9 @@ function contentOf(step: Step): PanelContent {
     fact: step.fait,
     source: step.source,
     simplification: step.simplification,
-    vocabulary: step.vocabulaire.map((id) => terms[id]).map((g) => ({ term: g.term, definition: g.definition })),
+    vocabulary: step.vocabulaire
+      .map((id) => terms[id])
+      .map((g) => ({ term: g.term, definition: frenchSpaces(g.definition) })),
   };
 }
 

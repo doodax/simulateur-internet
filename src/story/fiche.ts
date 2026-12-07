@@ -3,11 +3,17 @@
 // (vite.config.ts), pour que `npm run build` échoue si une fiche est invalide.
 //
 // Format d'une fiche : un en-tête YAML entre deux lignes « --- », puis le texte explicatif.
-// Le texte est découpé en paragraphes (lignes vides) ; les commentaires <!-- … --> sont retirés
+// Le texte est découpé en blocs (voir blocs()) ; les commentaires <!-- … --> sont retirés
 // à l'affichage mais restent dans la fiche pour la relecture.
 import { load } from 'js-yaml';
 
 export type Vue = 'globe' | 'rapprochee';
+
+// Blocs du texte explicatif (petit sous-ensemble de Markdown)
+export type Bloc =
+  | { type: 'paragraphe'; texte: string } // paragraphe ordinaire
+  | { type: 'encadre'; titre: string; elements: string[] } // « ### Titre » suivi d'une liste « - … »
+  | { type: 'avertissement'; texte: string }; // ligne(s) commençant par « > »
 
 export interface CameraTarget {
   lat: number;
@@ -22,7 +28,9 @@ export interface Step {
   niveau: number; // niveau de zoom, 1 à 5
   vue: Vue;
   scene: string; // nom de la scène qui affiche l'étape (voir SCENES)
-  parametres: Record<string, string>; // propres à la scène (ex. lieu, personne)
+  parametres: Record<string, string>; // propres à la scène (ex. lieu, paquets)
+  objets: string[]; // objets dessinés par la scène (ex. telephone, borne)
+  etiquettes: Record<string, string>; // objet → texte de son étiquette (objets de la liste ci-dessus)
   camera?: CameraTarget; // obligatoire pour une vue globe
   trajet: {
     visibles: string[]; // segments affichés (ids de content/route.json, ou « satellite »)
@@ -36,15 +44,27 @@ export interface Step {
   source?: { label: string; url: string };
   simplification?: string;
   duree?: number; // secondes passées sur l'étape en mode lecture
-  texte: string[]; // paragraphes du texte explicatif
+  texte: Bloc[]; // texte explicatif
 }
 
-// Scènes connues et leurs paramètres obligatoires.
+// Scènes connues : vue, paramètres (obligatoires ou non, valeurs permises) et objets qu'elles savent dessiner.
 // Une scène connue mais pas encore écrite s'affiche avec l'écran provisoire « Vue à venir ».
-export const SCENES: Record<string, { vue: Vue; parametres: string[] }> = {
-  globe: { vue: 'globe', parametres: [] },
-  lieu: { vue: 'rapprochee', parametres: ['lieu', 'personne'] },
-  paquet: { vue: 'rapprochee', parametres: [] },
+export interface SceneDef {
+  vue: Vue;
+  parametres: Record<string, { obligatoire: boolean; valeurs?: string[] }>;
+  objets: string[];
+}
+export const SCENES: Record<string, SceneDef> = {
+  globe: { vue: 'globe', parametres: {}, objets: [] },
+  lieu: {
+    vue: 'rapprochee',
+    parametres: {
+      lieu: { obligatoire: true, valeurs: ['cafe', 'hotel'] },
+      paquets: { obligatoire: false, valeurs: ['envoi', 'reception'] }, // absent : pas de paquets
+    },
+    objets: ['telephone', 'borne', 'routeur', 'fibre', 'curieux'],
+  },
+  paquet: { vue: 'rapprochee', parametres: {}, objets: [] },
 };
 
 // Id de l'arc « idée reçue » de l'étape 0, utilisable dans « trajet.visibles »
@@ -58,7 +78,7 @@ export interface Known {
 }
 
 const KEYS = [
-  'etape', 'titre', 'niveau', 'vue', 'scene', 'parametres', 'camera', 'trajet', 'lieux',
+  'etape', 'titre', 'niveau', 'vue', 'scene', 'parametres', 'objets', 'etiquettes', 'camera', 'trajet', 'lieux',
   'vocabulaire', 'copies', 'fait', 'source', 'simplification', 'duree',
 ];
 
@@ -67,20 +87,75 @@ const FRONT_MATTER = /^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-// Texte explicatif : commentaires retirés, paragraphes séparés par une ligne vide
-export function paragraphs(body: string): string[] {
-  return body
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .split(/\r?\n[ \t]*\r?\n/)
-    .map((p) => p.split(/\r?\n/).map((l) => l.trim()).join(' ').trim())
-    .filter(Boolean)
-    .map(frenchSpaces);
+// Texte explicatif, commentaires retirés :
+//   - paragraphes séparés par une ligne vide ;
+//   - « ### Titre » suivi d'éléments « - … » : un encadré (le titre est facultatif : une liste seule en fait un aussi) ;
+//   - lignes commençant par « > » : un avertissement.
+// Un élément de liste ou un paragraphe peut continuer sur la ligne suivante.
+type BlocTexte = Extract<Bloc, { texte: string }>;
+type Encadre = Extract<Bloc, { type: 'encadre' }>;
+
+export function blocs(body: string): Bloc[] {
+  const out: Bloc[] = [];
+  let text: { bloc: BlocTexte; lines: string[] } | null = null; // paragraphe ou avertissement en cours
+  let box: Encadre | null = null; // encadré ouvert
+  let item: string[] | null = null; // élément de liste en cours
+
+  const endItem = () => {
+    if (item && box) box.elements.push(frenchSpaces(item.join(' ')));
+    item = null;
+  };
+  const endText = () => {
+    if (text) text.bloc.texte = frenchSpaces(text.lines.join(' '));
+    text = null;
+  };
+  const addLine = (type: BlocTexte['type'], line: string) => {
+    box = null;
+    if (text?.bloc.type !== type) {
+      endText();
+      const bloc: BlocTexte = { type, texte: '' };
+      out.push(bloc);
+      text = { bloc, lines: [] };
+    }
+    text!.lines.push(line);
+  };
+
+  for (const raw of body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+    const line = raw.trim();
+    const heading = /^###\s+(.*)$/.exec(line);
+    const bullet = /^[-*]\s+(.*)$/.exec(line);
+    const quote = /^>\s?(.*)$/.exec(line);
+    if (!line) {
+      endItem(); // l'encadré reste ouvert : une ligne vide entre le titre et la liste est permise
+      endText();
+    } else if (heading) {
+      endItem();
+      endText();
+      out.push((box = { type: 'encadre', titre: frenchSpaces(heading[1].trim()), elements: [] }));
+    } else if (bullet) {
+      endItem();
+      endText();
+      if (!box) out.push((box = { type: 'encadre', titre: '', elements: [] }));
+      item = [bullet[1].trim()];
+    } else if (quote) {
+      endItem();
+      addLine('avertissement', quote[1].trim());
+    } else if (item) {
+      item.push(line); // suite de l'élément de liste
+    } else {
+      addLine('paragraphe', line);
+    }
+  }
+  endItem();
+  endText();
+  return out;
 }
 
 // Espace insécable devant « : ; ! ? » et à l'intérieur des guillemets « », pour qu'aucune
-// ponctuation ne se retrouve seule en début de ligne
+// ponctuation ne se retrouve seule en début de ligne ; de même entre les groupes de chiffres (« 1 000 »)
 export function frenchSpaces(text: string): string {
-  return text.replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
+  return text
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1 ').replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
 }
 
 export function parseStep(fichier: string, raw: string, known: Known): { step?: Step; errors: string[] } {
@@ -169,8 +244,34 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
     }
   }
   if (sceneDef) {
-    for (const p of sceneDef.parametres) {
-      if (!(p in parametres)) err(`la scène « ${scene} » demande « parametres: { ${sceneDef.parametres.map((x) => `${x}: …`).join(', ')} } » (« ${p} » manque).`);
+    const defs = Object.entries(sceneDef.parametres);
+    for (const k of Object.keys(parametres)) {
+      if (!sceneDef.parametres[k]) {
+        err(`« parametres.${k} » est inconnu pour la scène « ${scene} »${defs.length ? ` (paramètres possibles : ${defs.map(([p]) => p).join(', ')})` : ''}.`);
+      }
+    }
+    for (const [p, def] of defs) {
+      const v = parametres[p];
+      if (v === undefined) {
+        if (def.obligatoire) err(`la scène « ${scene} » demande « parametres.${p} »${def.valeurs ? ` (${def.valeurs.join(' ou ')})` : ''}.`);
+      } else if (def.valeurs && !def.valeurs.includes(v)) {
+        err(`« parametres.${p} » : « ${v} » est inconnu (valeurs possibles : ${def.valeurs.join(', ')}).`);
+      }
+    }
+  }
+
+  // Objets dessinés par la scène, et leurs étiquettes
+  const objets = list(head.objets, 'objets', sceneDef ? sceneDef.objets : null);
+  if (sceneDef && !sceneDef.objets.length && objets.length) err(`la scène « ${scene} » ne dessine pas d'objets : retirer « objets ».`);
+  const etiquettes: Record<string, string> = {};
+  if (head.etiquettes !== undefined && head.etiquettes !== null) {
+    if (!isObj(head.etiquettes)) err('« etiquettes » doit être une liste de champs « objet: texte ».');
+    else {
+      for (const [k, v] of Object.entries(head.etiquettes)) {
+        if (!objets.includes(k)) err(`« etiquettes.${k} » : l'objet « ${k} » doit aussi figurer dans « objets ».`);
+        else if (typeof v !== 'string' || !v.trim()) err(`« etiquettes.${k} » doit être un texte non vide.`);
+        else etiquettes[k] = frenchSpaces(v.trim());
+      }
     }
   }
 
@@ -237,13 +338,16 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
     if (duree !== undefined && duree <= 0) err('« duree » doit être un nombre de secondes positif.');
   }
 
-  const texte = paragraphs(match[2] ?? '');
+  const texte = blocs(match[2] ?? '');
+  for (const b of texte) {
+    if (b.type === 'encadre' && !b.elements.length) err(`le titre « ### ${b.titre} » doit être suivi d'une liste « - … ».`);
+  }
 
   if (errors.length || etape === undefined || !titre || niveau === undefined || !vue || !scene) return { errors };
   return {
     errors,
     step: {
-      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, camera,
+      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, objets, etiquettes, camera,
       trajet, lieux, vocabulaire, copies, duree, texte, source,
       fait: fait && frenchSpaces(fait),
       simplification: simplification && frenchSpaces(simplification),

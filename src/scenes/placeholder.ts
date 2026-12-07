@@ -1,4 +1,4 @@
-// Écran provisoire des vues rapprochées pas encore écrites (scènes « lieu » et « paquet ») :
+// Écran provisoire des vues rapprochées pas encore écrites (aujourd'hui : la scène « paquet ») :
 // fond sobre, titre de l'étape et mention « Vue à venir ». Le globe est mis en pause dessous.
 import ui from '../../content/ui.json';
 import type { Scene } from './types';

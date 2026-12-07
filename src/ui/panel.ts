@@ -2,11 +2,12 @@
 // (précédent / lecture-pause / suivant), assez grandes pour un écran tactile.
 // Tous les textes viennent de content/ ; ici seulement la mise en page.
 import ui from '../../content/ui.json';
+import type { Bloc } from '../story/fiche';
 import css from './panel.css?inline';
 
 export interface PanelContent {
   title: string;
-  text: string[]; // paragraphes
+  text: Bloc[]; // paragraphes, encadrés, avertissements
   fact?: string;
   source?: { label: string; url: string };
   simplification?: string;
@@ -48,6 +49,17 @@ function button(className: string, onClick: () => void): HTMLButtonElement {
   return b;
 }
 
+function blocElement(b: Bloc): HTMLElement {
+  if (b.type === 'paragraphe') return el('p', b.texte);
+  if (b.type === 'avertissement') return el('p', b.texte, 'warning');
+  const box = el('div', undefined, 'box');
+  if (b.titre) box.append(el('h4', b.titre));
+  const list = el('ul');
+  for (const item of b.elements) list.append(el('li', item));
+  box.append(list);
+  return box;
+}
+
 export function createPanel(handlers: {
   onNext(): void;
   onPrevious(): void;
@@ -74,7 +86,7 @@ export function createPanel(handlers: {
   const panel: Panel = {
     show(content, pos) {
       body.replaceChildren(el('h2', content.title));
-      for (const p of content.text) body.append(el('p', p));
+      for (const b of content.text) body.append(blocElement(b));
       revealed.replaceChildren();
       revealed.classList.remove('following');
       body.append(revealed);
