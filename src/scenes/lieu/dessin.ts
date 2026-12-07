@@ -1,14 +1,17 @@
 // Dessin SVG de la scène « lieu », en aplat. Repère : 880 × 720 (comme la maquette
-// docs/maquettes/cafe-illustration.html). Le mur et le sol débordent du cadre pour remplir
-// tout l'écran quelle que soit sa forme.
+// docs/maquettes/cafe-illustration.html). Le mur et le sol débordent du repère pour remplir
+// tout l'écran quelle que soit sa forme ; CADRE délimite la partie utile, que la scène agrandit
+// pour remplir la place à droite du panneau.
 // Aucun texte ici : les étiquettes viennent de la fiche et sont posées en HTML (voir index.ts).
+// Animations (ondes, vignette de la photo) : classes CSS de lieu.css, coupées si l'utilisateur
+// demande moins d'animations (prefers-reduced-motion).
 import { lieuStyle as s } from './style';
-
-export const LARGEUR = 880;
-export const HAUTEUR = 720;
 
 export type Lieu = 'cafe' | 'hotel';
 export type Paquets = 'envoi' | 'reception' | undefined;
+
+// Partie utile du dessin (étiquettes comprises), dans le repère 880 × 720
+export const CADRE = { x: 0, y: 112, largeur: 880, hauteur: 520 };
 
 // Point d'accroche de chaque étiquette (repère du dessin) et décalage de l'étiquette par rapport à ce point
 export interface Ancre {
@@ -17,16 +20,23 @@ export interface Ancre {
   decalage: string; // transform CSS appliqué à l'étiquette, ex. translate(-100%, -50%) : à gauche du point
 }
 export const ANCRES: Record<string, Ancre> = {
-  telephone: { x: 226, y: 450, decalage: 'translate(-100%, -50%)' },
+  telephone: { x: 222, y: 446, decalage: 'translate(-100%, -50%)' },
   borne: { x: 414, y: 183, decalage: 'translate(0, -50%)' },
   routeur: { x: 140, y: 146, decalage: 'translate(-50%, -100%)' },
   fibre: { x: 16, y: 204, decalage: 'translate(0, 0)' },
   curieux: { x: 480, y: 372, decalage: 'translate(-50%, -100%)' },
 };
+// Pastille « Photo × N », au-dessus du téléphone
+export const ANCRE_PHOTO: Ancre = { x: 251, y: 404, decalage: 'translate(-50%, -100%)' };
 
-// Trajet des paquets, du téléphone à la borne
-const TRAJET = 'M251 424C262 360 302 290 352 222';
-
+// Trajet des paquets, du haut du téléphone à la borne (courbe de Bézier cubique)
+const P = [[251, 416], [262, 356], [302, 288], [352, 222]] as const;
+const TRAJET = `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`;
+function pointDuTrajet(t: number): [number, number] {
+  const u = 1 - t;
+  const c = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+  return [0, 1].map((i) => c.reduce((sum, ci, k) => sum + ci * P[k][i], 0)) as [number, number];
+}
 // Fond commun : mur, sol, une table
 const decor = `
   <rect x="-3000" y="-3000" width="6880" height="3600" fill="${s.mur}"/>
@@ -83,12 +93,10 @@ const objetsSvg: Record<string, string> = {
   borne: `
     <rect x="330" y="172" width="70" height="22" rx="11" fill="${s.meuble}"/>
     <circle cx="365" cy="183" r="4" fill="${s.wifi}"/>
-    <path d="M325 217a50 50 0 0 0 80 0" stroke="${s.wifi}" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M300 237a85 85 0 0 0 130 0" stroke="${s.wifi}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
-    <path d="M275 257a120 120 0 0 0 180 0" stroke="${s.wifi}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.45"/>`,
+    ${ondes()}`,
   telephone: `
-    <circle cx="251" cy="450" r="30" fill="${s.wifi}" opacity="0.22"/>
-    <rect x="240" y="430" width="22" height="40" rx="4" fill="${s.sombre}" stroke="${s.wifi}" stroke-width="3"/>`,
+    <circle cx="251" cy="444" r="34" fill="${s.wifi}" opacity="0.22"/>
+    <rect x="237" y="418" width="28" height="52" rx="5" fill="${s.sombre}" stroke="${s.wifi}" stroke-width="3"/>`,
   // Une autre table, un ordinateur vu de dos, des ondes captées
   curieux: `
     <rect x="400" y="470" width="160" height="14" rx="4" fill="${s.meuble}"/>
@@ -113,31 +121,67 @@ function liaisons(objets: string[]): string {
   return svg;
 }
 
-// Paquets en boucle le long du trajet (SMIL : s'arrête de lui-même quand le dessin est retiré)
-function paquets(sens: Paquets): string {
+// Ondes de la borne : elles pulsent doucement, de l'intérieur vers l'extérieur (une borne annonce
+// son réseau plusieurs fois par seconde, même sans trafic). Animation CSS (.lieu-onde, lieu.css).
+function ondes(): string {
+  const arcs = ['M325 217a50 50 0 0 0 80 0', 'M300 237a85 85 0 0 0 130 0', 'M275 257a120 120 0 0 0 180 0'];
+  const opacites = [1, 0.7, 0.45]; // opacité au repos (et sans animation)
+  return arcs
+    .map((d, k) => `<path class="lieu-onde" d="${d}" stroke="${s.wifi}" stroke-width="4" fill="none" stroke-linecap="round"
+      opacity="${opacites[k]}" style="--opacite: ${opacites[k]}; animation-delay: ${k * s.ondeDecalageS}s"/>`)
+    .join('');
+}
+
+// Vignette d'une photo sur l'écran du téléphone (paysage stylisé), avec un halo qui s'élargit une fois
+const photo = `
+  <circle class="lieu-photo-halo" cx="251" cy="444" r="34" fill="none" stroke="${s.wifi}" stroke-width="4"/>
+  <g class="lieu-photo">
+    <rect x="241" y="430" width="20" height="26" rx="2" fill="${s.photoCiel}"/>
+    <circle cx="255" cy="436" r="3" fill="${s.wifi}"/>
+    <path d="M241 456v-7l6-7 5 6 3-3 6 6v5z" fill="${s.meuble}"/>
+  </g>`;
+
+// Paquets le long du trajet. Animés en boucle (SMIL : s'arrête de lui-même quand le dessin est retiré),
+// ou immobiles, répartis le long du trajet, si l'utilisateur demande moins d'animations.
+function paquets(sens: Paquets, immobiles: boolean): string {
   if (!sens) return '';
   const aller = sens === 'envoi' ? '0;1' : '1;0';
   const dur = s.paquetDureeS;
   let svg = `<path id="lieu-trajet" d="${TRAJET}" stroke="${s.paquet}" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>`;
+  const carre = (attrs: string, contenu = '') =>
+    `<rect class="lieu-paquet" x="-7" y="-7" width="14" height="14" rx="3" fill="${s.paquet}" stroke="${s.sombre}" stroke-width="2" ${attrs}>${contenu}</rect>`;
   for (let k = 0; k < s.paquets; k++) {
-    const debut = (-k * dur) / s.paquets;
-    svg += `
-      <rect x="-7" y="-7" width="14" height="14" rx="3" fill="${s.paquet}" stroke="${s.sombre}" stroke-width="2">
+    if (immobiles) {
+      const [x, y] = pointDuTrajet((k + 0.5) / s.paquets);
+      svg += carre(`transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"`);
+    } else {
+      const debut = (-k * dur) / s.paquets;
+      svg += carre('', `
         <animateMotion dur="${dur}s" begin="${debut}s" repeatCount="indefinite" keyPoints="${aller}" keyTimes="0;1" calcMode="linear">
           <mpath href="#lieu-trajet"/>
-        </animateMotion>
-      </rect>`;
+        </animateMotion>`);
+    }
   }
   return svg;
 }
 
-export function dessiner(lieu: Lieu, objets: string[], sens: Paquets): string {
+export interface Contenu {
+  lieu: Lieu;
+  objets: string[];
+  paquets: Paquets;
+  photo: boolean; // vignette de la photo sur le téléphone (évènement « photo-apparait »)
+  immobile: boolean; // l'utilisateur demande moins d'animations
+}
+
+export function dessiner(c: Contenu): string {
   // Ordre : décor, liaisons, objets (dans un ordre fixe), puis paquets par-dessus
-  const ordre = ['curieux', 'routeur', 'borne', 'telephone'].filter((o) => objets.includes(o));
-  const avecTrajet = objets.includes('telephone') && objets.includes('borne');
+  const ordre = ['curieux', 'routeur', 'borne', 'telephone'].filter((o) => c.objets.includes(o));
+  const avecTelephone = c.objets.includes('telephone');
+  const avecTrajet = avecTelephone && c.objets.includes('borne');
   // Le cadrage (viewBox) est calculé par la scène selon la place laissée par le panneau
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LARGEUR} ${HAUTEUR}"
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}"
     preserveAspectRatio="none" aria-hidden="true">
-    ${decor}${variantes[lieu]}${liaisons(objets)}${ordre.map((o) => objetsSvg[o]).join('')}${avecTrajet ? paquets(sens) : ''}
+    ${decor}${variantes[c.lieu]}${liaisons(c.objets)}${ordre.map((o) => objetsSvg[o]).join('')}
+    ${avecTelephone && c.photo ? photo : ''}${avecTrajet ? paquets(c.paquets, c.immobile) : ''}
   </svg>`;
 }

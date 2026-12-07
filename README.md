@@ -33,7 +33,8 @@ npm run verifier   # construire dist/, puis dérouler le récit 0 → 10 → 0 d
 `npm run build` échoue si une fiche de `content/steps/` est invalide (champ manquant, identifiant inconnu…),
 avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge (installé sur Windows)
 sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
-vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes et paquets de la fiche),
+vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes, paquets, ondes, photo),
+refait le parcours avec « réduire les animations » et à d'autres tailles d'écran (1024 × 768, 860 × 700),
 teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
 On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
 
@@ -113,12 +114,19 @@ objets: [telephone, borne, routeur, fibre, curieux]   # objets dessinés
 etiquettes:                                   # facultatif : texte affiché à côté d'un objet de la liste
   telephone: "Téléphone d'Alice"
   routeur: "Routeur du café"
+evenement: photo-apparait                     # facultatif : animation jouée à l'entrée de l'étape
 ```
 
 Le mur, le sol et une table sont toujours dessinés ; le café ajoute un comptoir et une fenêtre sur la rue,
-l'hôtel un lit et une fenêtre sur une ville la nuit. Les paquets circulent entre le téléphone et la borne
-(il faut ces deux objets). Le build refuse un lieu, un objet ou une valeur de `paquets` inconnus,
+l'hôtel un lit et une fenêtre sur une ville la nuit. Les ondes de la borne pulsent doucement en continu.
+Les paquets circulent entre le téléphone et la borne (il faut ces deux objets).
+`evenement: photo-apparait` fait apparaître une vignette de photo sur le téléphone, avec une pastille
+« Photo × N » (N : plus grand numéro du champ `copies` ; libellé dans `content/ui.json`).
+Le build refuse un lieu, un objet, une valeur de `paquets` ou un évènement inconnus,
 et une étiquette pour un objet qui n'est pas dans `objets`.
+
+Si Windows demande moins d'animations (Paramètres > Accessibilité > Effets visuels > Effets d'animation),
+les ondes ne pulsent plus, la photo apparaît sans effet et les paquets sont dessinés immobiles le long du trajet.
 
 Le texte accepte aussi deux mises en forme, pour le panneau :
 
@@ -152,7 +160,8 @@ Un titre `###` suivi d'une liste `- …` forme un encadré ; une ligne qui comme
 - `src/scenes/lieu/` : scène « lieu » (café, hôtel), illustration SVG en aplat d'après
   `docs/maquettes/cafe-illustration.html`. `style.ts` : couleurs (palette du globe) et tailles ;
   `dessin.ts` : décor, variantes, objets et point d'accroche de chaque étiquette ;
-  `index.ts` : cadrage à droite du panneau, étiquettes de la fiche, paquets animés.
+  `index.ts` : cadrage (partie utile du dessin agrandie et centrée à droite du panneau), étiquettes de la fiche,
+  pastille « Photo × N », paquets animés ou immobiles ; `lieu.css` : ondes et apparition de la photo.
 - `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites (aujourd'hui `paquet`).
 - `src/scenes/index.ts` : registre des scènes. Pour brancher une nouvelle scène (`paquet`),
   écrire le fichier puis l'ajouter à `implementations` : ni le moteur ni les fiches ne changent.

@@ -31,6 +31,7 @@ export interface Step {
   parametres: Record<string, string>; // propres à la scène (ex. lieu, paquets)
   objets: string[]; // objets dessinés par la scène (ex. telephone, borne)
   etiquettes: Record<string, string>; // objet → texte de son étiquette (objets de la liste ci-dessus)
+  evenement?: string; // animation jouée à l'entrée de l'étape (ex. photo-apparait), propre à la scène
   camera?: CameraTarget; // obligatoire pour une vue globe
   trajet: {
     visibles: string[]; // segments affichés (ids de content/route.json, ou « satellite »)
@@ -53,9 +54,10 @@ export interface SceneDef {
   vue: Vue;
   parametres: Record<string, { obligatoire: boolean; valeurs?: string[] }>;
   objets: string[];
+  evenements: string[];
 }
 export const SCENES: Record<string, SceneDef> = {
-  globe: { vue: 'globe', parametres: {}, objets: [] },
+  globe: { vue: 'globe', parametres: {}, objets: [], evenements: [] },
   lieu: {
     vue: 'rapprochee',
     parametres: {
@@ -63,8 +65,10 @@ export const SCENES: Record<string, SceneDef> = {
       paquets: { obligatoire: false, valeurs: ['envoi', 'reception'] }, // absent : pas de paquets
     },
     objets: ['telephone', 'borne', 'routeur', 'fibre', 'curieux'],
+    // photo-apparait : vignette de la photo sur le téléphone et pastille « Photo × N » (N : champ copies)
+    evenements: ['photo-apparait'],
   },
-  paquet: { vue: 'rapprochee', parametres: {}, objets: [] },
+  paquet: { vue: 'rapprochee', parametres: {}, objets: [], evenements: [] },
 };
 
 // Id de l'arc « idée reçue » de l'étape 0, utilisable dans « trajet.visibles »
@@ -79,7 +83,7 @@ export interface Known {
 
 const KEYS = [
   'etape', 'titre', 'niveau', 'vue', 'scene', 'parametres', 'objets', 'etiquettes', 'camera', 'trajet', 'lieux',
-  'vocabulaire', 'copies', 'fait', 'source', 'simplification', 'duree',
+  'vocabulaire', 'copies', 'evenement', 'fait', 'source', 'simplification', 'duree',
 ];
 
 const FRONT_MATTER = /^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/;
@@ -321,6 +325,14 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
     } else copies = head.copies as number[];
   }
 
+  const evenement = str('evenement', false);
+  if (evenement && sceneDef && !sceneDef.evenements.includes(evenement)) {
+    err(`« evenement » : « ${evenement} » est inconnu pour la scène « ${scene} »${sceneDef.evenements.length ? ` (possibles : ${sceneDef.evenements.join(', ')})` : ''}.`);
+  } else if (evenement === 'photo-apparait') {
+    if (!objets.includes('telephone')) err('« evenement: photo-apparait » demande l\'objet « telephone » dans « objets ».');
+    if (!copies.length) err('« evenement: photo-apparait » demande « copies » (le numéro affiché dans « Photo × N »).');
+  }
+
   const fait = str('fait', false);
   const simplification = str('simplification', false);
   let source: Step['source'];
@@ -347,7 +359,7 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
   return {
     errors,
     step: {
-      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, objets, etiquettes, camera,
+      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, objets, etiquettes, evenement, camera,
       trajet, lieux, vocabulaire, copies, duree, texte, source,
       fait: fait && frenchSpaces(fait),
       simplification: simplification && frenchSpaces(simplification),

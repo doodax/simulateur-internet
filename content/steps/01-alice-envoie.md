@@ -11,6 +11,7 @@ etiquettes:
   borne: "Borne Wi-Fi du café"
 vocabulaire: [application, fichier, octet]
 copies: [1]
+evenement: photo-apparait   # vignette de la photo sur le téléphone, pastille « Photo × 1 »
 ---
 Alice est au Starbucks de la rue St-Laurent, à Lausanne. Elle envoie une photo à Bob par WhatsApp.
 

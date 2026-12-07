@@ -23,11 +23,17 @@ export const lieuStyle = {
   curieux: rouge,
   curieuxFond: '#2a1720',
 
+  photoCiel: g.flow.colors.cable, // vignette de la photo sur le téléphone
+  pastillePhoto: { fond: jaune, texte: '#0b1528' }, // « Photo × N »
+
   // Paquets : petits carrés qui parcourent en boucle le trajet téléphone ↔ borne (symbole, pas le nombre réel)
   paquets: 3,
   paquetDureeS: 2.4, // durée d'un passage
+  // Ondes de la borne : la pulsation elle-même (durée, intensité) est réglée dans lieu.css
+  ondeDecalageS: 0.35, // décalage entre deux ondes successives : la pulsation part de la borne
 
-  hauteurPetitEcran: 0.55, // part de la hauteur pour le dessin quand le panneau passe en bas
+  marge: 24, // px laissés libres autour du dessin
+  partMinimale: 0.35, // part minimale de la largeur et de la hauteur de l'écran gardée pour le dessin
 
   // Étiquettes HTML posées sur le dessin ; la taille suit l'échelle du dessin, dans ces limites (px)
   etiquette: {

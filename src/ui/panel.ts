@@ -30,6 +30,8 @@ export interface Panel {
   setPlaying(playing: boolean): void;
   // Largeur (px) que le panneau masque sur la gauche de l'écran ; 0 s'il est en bas (petits écrans)
   coverLeft(): number;
+  // Hauteur (px) que le panneau masque en bas de l'écran s'il y est placé (petits écrans) ; sinon 0
+  coverBottom(): number;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
@@ -127,6 +129,10 @@ export function createPanel(handlers: {
     coverLeft() {
       const box = root.getBoundingClientRect();
       return box.right < window.innerWidth / 2 ? box.right : 0;
+    },
+    coverBottom() {
+      const box = root.getBoundingClientRect();
+      return box.right < window.innerWidth / 2 ? 0 : window.innerHeight - box.top;
     },
   };
   panel.setPlaying(false);

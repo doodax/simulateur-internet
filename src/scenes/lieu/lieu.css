@@ -2,13 +2,57 @@
    pour placer le dessin dans la place laissée par le panneau */
 .scene-lieu { position: absolute; inset: 0; overflow: hidden; }
 .scene-lieu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lieu-label {
+
+/* Étiquettes et pastille : --decalage (fixé en JS) place l'élément par rapport à son point d'accroche */
+.lieu-label, .lieu-badge {
   position: absolute;
+  transform: var(--decalage);
+  pointer-events: none;
+}
+.lieu-label {
   max-width: 12em; /* une étiquette longue passe sur deux lignes */
   padding: 0.3em 0.8em;
   border: 2px solid;
   border-radius: 0.9em;
   font: 600 16px/1.2 system-ui, sans-serif;
   text-align: center;
-  pointer-events: none;
+}
+.lieu-badge {
+  padding: 0.25em 0.75em;
+  border-radius: 999px;
+  font: 700 16px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  transform-origin: bottom center;
+  animation: lieu-badge 0.5s ease-out 0.9s both;
+}
+@keyframes lieu-badge {
+  from { opacity: 0; transform: var(--decalage) scale(0.6); }
+  to { opacity: 1; transform: var(--decalage) scale(1); }
+}
+
+/* Ondes de la borne : pulsation lente et douce (pas de clignotement), décalée d'une onde à l'autre
+   (animation-delay fixé dans dessin.ts) ; --opacite est l'opacité au repos de chaque onde */
+.lieu-onde { animation: lieu-onde 2.4s ease-in-out infinite; }
+@keyframes lieu-onde {
+  0%, 60%, 100% { opacity: calc(var(--opacite) * 0.45); }
+  25% { opacity: var(--opacite); }
+}
+
+/* Évènement « photo-apparait » : la vignette grandit légèrement, un halo s'élargit une fois */
+.lieu-photo, .lieu-photo-halo { transform-box: fill-box; transform-origin: center; }
+.lieu-photo { animation: lieu-photo 0.6s ease-out 0.3s both; }
+@keyframes lieu-photo {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.lieu-photo-halo { opacity: 0; animation: lieu-halo 1.2s ease-out 0.3s both; }
+@keyframes lieu-halo {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+/* « Réduire les animations » : pas d'animation continue ni d'effet d'apparition ;
+   les paquets sont dessinés immobiles (voir dessin.ts) */
+@media (prefers-reduced-motion: reduce) {
+  .lieu-onde, .lieu-photo, .lieu-photo-halo, .lieu-badge { animation: none; }
 }
