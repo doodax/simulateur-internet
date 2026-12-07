@@ -13,10 +13,10 @@ export const globeStyle = {
   background: '#05080f', // fond de page
   ocean: '#16365e', // sphère unie
   land: '#e8e4d8', // continents
-  landSide: '#e8e4d8', // tranche des polygones
+  landSide: 'rgba(0, 0, 0, 0)', // tranche des polygones : invisible (sinon bande claire le long des côtes)
   border: '#05080f', // frontières
   showAtmosphere: false,
-  landAltitude: 0.006,
+  landAltitude: 0.004, // minimale sans trous : plus bas, l'océan perce les terres en vue éloignée
   maxPixelRatio: 2, // limite la charge GPU sur les PC d'école
 
   // Vues de caméra, par moment du récit (l'id vient de content/steps/)
@@ -35,12 +35,12 @@ export const globeStyle = {
     maxShiftDeg: 10, // décalage max. (degrés) pour dégager le sujet du panneau de gauche
   },
 
-  // Marqueurs de lieux
+  // Marqueurs de lieux : pastille HTML plate, taille fixe à l'écran, centrée sur la coordonnée.
+  // Placée à la même altitude que les extrémités des trajets (flow.baseAltitude) : les lignes arrivent pile au centre.
   placeColors: { ville: '#ff5a36', serveur: '#a78bfa', atterrissement: '#2dd4bf' },
-  pointRadius: 0.9,
-  pointAltitude: 0.012,
-  labelAltitude: 0.02,
-  labelOffset: 14, // px entre le point et l'étiquette
+  markerSize: 16, // diamètre de la pastille, en px
+  markerBorder: '2px solid #05080f', // liseré sombre : contraste sur les terres comme sur les océans
+  labelOffset: 8, // px entre le bord de la pastille et l'étiquette
   // Étiquette HTML (fond sombre : lisible sur les continents comme sur les océans)
   labelStyle: {
     color: '#ffffff',
@@ -52,18 +52,18 @@ export const globeStyle = {
     pointerEvents: 'none',
   },
 
-  // Trajets : points mobiles (symbole des paquets) + trace
+  // Trajets : ligne fine + un « paquet » qui la parcourt en boucle (symbole : pas le nombre réel de paquets).
+  // Épaisseurs et taille du paquet en px : constantes à l'écran, quel que soit le zoom.
   flow: {
     outline: '#05080f', // liseré sombre : contraste sur les terres comme sur les océans
     colors: { satellite: '#e5e7eb', terrestre: '#ffc233', cable: '#3dd5f3' },
     heights: { satellite: 1.0, terrestre: 0.3, cable: 0.05 }, // fraction de la distance angulaire
-    baseAltitude: 0.012, // au-dessus des polygones des pays
-    dotRadius: 0.9, // en unités de scène (le globe fait 100 de rayon)
-    dotSpacingDeg: 2.2, // écart entre deux points (symbole : ce n'est PAS le nombre réel de paquets)
+    baseAltitude: 0.007, // juste au-dessus des polygones des pays (landAltitude), sans scintillement
+    lineWidth: 3, // px
+    outlineWidth: 6, // px, liseré sous la ligne
+    packetSize: 11, // px, diamètre du paquet (liseré compris)
     speedDegPerSec: 14,
-    trackRadius: 0.22,
-    outlineScale: 1.5, // épaisseur du liseré (points et trace)
-    endPaddingDeg: 1.3, // les trajets s'arrêtent avant les marqueurs, pour ne pas les masquer
+    minTravelMs: 1500, // durée minimale d'un passage du paquet (sinon trop rapide sur les segments courts)
   },
 } as const;
 

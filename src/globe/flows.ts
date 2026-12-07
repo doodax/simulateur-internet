@@ -1,16 +1,21 @@
-// Trajets animés : trace fine + petites sphères qui glissent le long de l'arc.
-// Chaque trajet peut apparaître ou se dissoudre (fondu + rétrécissement).
+// Trajets animés : une ligne fine (liseré sombre dessous) + un « paquet » qui la parcourt en boucle.
+// Épaisseur de ligne et taille du paquet en pixels : constantes à l'écran, quel que soit le zoom.
+// Même technique que Globe.gl (calques paths et particles), utilisée directement pour gérer
+// le fondu, le liseré et le déplacement du paquet image par image.
+// Chaque trajet peut apparaître ou se dissoudre (fondu).
 import type { GlobeInstance } from 'globe.gl';
 import {
-  BackSide,
-  CatmullRomCurve3,
+  BufferGeometry,
+  CanvasTexture,
+  Float32BufferAttribute,
   Group,
-  Mesh,
-  MeshBasicMaterial,
-  SphereGeometry,
-  TubeGeometry,
-  Vector3,
+  Points,
+  PointsMaterial,
+  SRGBColorSpace,
 } from 'three';
+import { Line2 } from 'three/examples/jsm/lines/Line2.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { arcAngle, arcPoint, DEG } from './arc';
 import type { ArcLink } from './places';
 import { globeStyle } from './style';
@@ -29,76 +34,118 @@ export interface FlowController {
 
 interface Flow {
   group: Group;
-  dots: Mesh[];
-  materials: MeshBasicMaterial[];
-  omega: number;
-  pad: number;
+  lineMaterials: LineMaterial[];
+  packet: Points;
+  packetMaterial: PointsMaterial;
+  periodMs: number;
   spec: FlowSpec;
   opacity: number;
   fade: { from: number; to: number; start: number; duration: number } | null;
 }
 
+const SAMPLES = 96; // points par ligne : assez pour une courbe lisse
+
+// Pastille ronde (couleur + liseré sombre) dessinée une fois, utilisée comme texture du paquet
+function packetTexture(color: string, outline: string): CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 1, 0, 2 * Math.PI);
+  ctx.fillStyle = outline;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 1 - size * 0.18, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowController {
   const s = globeStyle.flow;
   const root = new Group();
-  const dotGeometry = new SphereGeometry(s.dotRadius, 12, 8);
   const flows = new Map<string, Flow>();
+  const allLineMaterials: LineMaterial[] = [];
+  const pixelRatio = globe.renderer().getPixelRatio();
+  const noRaycast = () => {}; // décor seulement : pas d'interaction souris
 
-  const material = (color: string, side?: typeof BackSide) =>
-    new MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, side });
+  const lineMaterial = (color: string, width: number) => {
+    const m = new LineMaterial({
+      color,
+      linewidth: width, // en px (worldUnits = false par défaut)
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    allLineMaterials.push(m);
+    return m;
+  };
 
   for (const spec of specs) {
-    const omega = arcAngle(spec.arc);
-    const pad = Math.min(0.3, (s.endPaddingDeg * DEG) / omega);
     const group = new Group();
     group.visible = false;
 
-    const fill = material(spec.color);
-    const outline = material(s.outline, BackSide);
+    // Ligne : exactement d'un centre de marqueur à l'autre (t de 0 à 1)
+    const positions: number[] = [];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const p = arcPoint(spec.arc, i / SAMPLES, spec.height, s.baseAltitude);
+      const c = globe.getCoords(p.lat, p.lng, p.alt);
+      positions.push(c.x, c.y, c.z);
+    }
+    const geometry = new LineGeometry();
+    geometry.setPositions(positions);
+    const outlineMaterial = lineMaterial(s.outline, s.outlineWidth);
+    const fillMaterial = lineMaterial(spec.color, s.lineWidth);
+    const outlineLine = new Line2(geometry, outlineMaterial);
+    const fillLine = new Line2(geometry, fillMaterial);
+    outlineLine.renderOrder = 1;
+    fillLine.renderOrder = 2;
+    outlineLine.raycast = fillLine.raycast = noRaycast;
 
-    // Trace : un tube fin avec un liseré sombre un peu plus épais en dessous
-    const curve = new CatmullRomCurve3(
-      Array.from({ length: 48 }, (_, i) => {
-        const p = arcPoint(spec.arc, pad + (i / 47) * (1 - 2 * pad), spec.height, s.baseAltitude);
-        const c = globe.getCoords(p.lat, p.lng, p.alt);
-        return new Vector3(c.x, c.y, c.z);
-      }),
-    );
-    const track = new Mesh(new TubeGeometry(curve, 96, s.trackRadius, 6, false), fill);
-    const trackOutline = new Mesh(
-      new TubeGeometry(curve, 96, s.trackRadius * s.outlineScale * 1.4, 6, false),
-      outline,
-    );
-    trackOutline.renderOrder = 1;
-    track.renderOrder = 2;
-    group.add(trackOutline, track);
-
-    // Points : même écart angulaire partout, quelle que soit la longueur du trajet
-    const count = Math.max(2, Math.round(omega / DEG / s.dotSpacingDeg));
-    const dots = Array.from({ length: count }, () => {
-      const dot = new Mesh(dotGeometry, fill);
-      const ring = new Mesh(dotGeometry, outline);
-      ring.scale.setScalar(s.outlineScale);
-      ring.renderOrder = 3;
-      dot.renderOrder = 4;
-      dot.add(ring);
-      group.add(dot);
-      return dot;
+    // Paquet : un seul point de taille fixe en px (sizeAttenuation = false)
+    const packetGeometry = new BufferGeometry();
+    packetGeometry.setAttribute('position', new Float32BufferAttribute([0, 0, 0], 3));
+    const packetMaterial = new PointsMaterial({
+      size: s.packetSize * pixelRatio, // gl_PointSize compte en pixels physiques
+      sizeAttenuation: false,
+      map: packetTexture(spec.color, s.outline),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      alphaTest: 0.05,
     });
+    const packet = new Points(packetGeometry, packetMaterial);
+    packet.renderOrder = 3;
+    packet.frustumCulled = false; // la position change à chaque image
+    packet.raycast = noRaycast;
 
+    group.add(outlineLine, fillLine, packet);
     root.add(group);
+
+    const degrees = arcAngle(spec.arc) / DEG;
     flows.set(spec.id, {
       group,
-      dots,
-      materials: [fill, outline],
-      omega,
-      pad,
+      lineMaterials: [outlineMaterial, fillMaterial],
+      packet,
+      packetMaterial,
+      periodMs: Math.max(s.minTravelMs, (degrees / s.speedDegPerSec) * 1000),
       spec,
       opacity: 0,
       fade: null,
     });
   }
   globe.scene().add(root);
+
+  // Les épaisseurs en px dépendent de la taille de la zone d'affichage
+  const container = globe.renderer().domElement;
+  const updateResolution = () => {
+    for (const m of allLineMaterials) m.resolution.set(container.clientWidth, container.clientHeight);
+  };
+  updateResolution();
+  window.addEventListener('resize', updateResolution);
 
   const start = performance.now();
   const frame = (now: number) => {
@@ -111,16 +158,14 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
       f.group.visible = f.opacity > 0.002;
       if (!f.group.visible) continue;
 
-      for (const m of f.materials) m.opacity = f.opacity;
-      const phase = ((now - start) / 1000) * ((s.speedDegPerSec * DEG) / f.omega);
-      f.dots.forEach((dot, i) => {
-        // Chaque point est décalé de i/N : le flux est continu
-        const t = f.pad + ((phase + i / f.dots.length) % 1) * (1 - 2 * f.pad);
-        const p = arcPoint(f.spec.arc, t, f.spec.height, s.baseAltitude);
-        const c = globe.getCoords(p.lat, p.lng, p.alt);
-        dot.position.set(c.x, c.y, c.z);
-        dot.scale.setScalar(f.opacity); // rétrécit quand le trajet se dissout
-      });
+      for (const m of f.lineMaterials) m.opacity = f.opacity;
+      f.packetMaterial.opacity = f.opacity;
+      const t = ((now - start) / f.periodMs) % 1;
+      const p = arcPoint(f.spec.arc, t, f.spec.height, s.baseAltitude);
+      const c = globe.getCoords(p.lat, p.lng, p.alt);
+      const attr = f.packet.geometry.getAttribute('position') as Float32BufferAttribute;
+      attr.setXYZ(0, c.x, c.y, c.z);
+      attr.needsUpdate = true;
     }
     requestAnimationFrame(frame);
   };

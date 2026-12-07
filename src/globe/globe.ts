@@ -14,20 +14,41 @@ export interface GlobeScene {
   flyToArc(arc: ArcLink, ms: number, leftCoverPx: number): void;
 }
 
-// Décalage de l'étiquette par rapport au point, selon le côté choisi dans content/places.json.
-// Globe.gl centre déjà l'élément sur le point : on ne décale que de la moitié de sa taille + la marge.
-function labelTranslate(side: Place['labelSide']): string {
-  const d = `${globeStyle.labelOffset}px`;
+// Position de l'étiquette autour de la pastille, selon le côté choisi dans content/places.json.
+// L'étiquette est en position absolue : elle ne déplace pas la pastille, qui reste centrée sur la coordonnée.
+function labelPosition(side: Place['labelSide']): Partial<CSSStyleDeclaration> {
+  const d = `calc(100% + ${globeStyle.labelOffset}px)`;
   switch (side) {
     case 'top':
-      return `0 calc(-50% - ${d})`;
+      return { bottom: d, left: '50%', transform: 'translateX(-50%)' };
     case 'bottom':
-      return `0 calc(50% + ${d})`;
+      return { top: d, left: '50%', transform: 'translateX(-50%)' };
     case 'left':
-      return `calc(-50% - ${d}) 0`;
+      return { right: d, top: '50%', transform: 'translateY(-50%)' };
     case 'right':
-      return `calc(50% + ${d}) 0`;
+      return { left: d, top: '50%', transform: 'translateY(-50%)' };
   }
+}
+
+// Marqueur HTML : pastille ronde de taille fixe en px (Globe.gl la centre sur la coordonnée) + étiquette
+function markerElement(place: Place): HTMLElement {
+  const s = globeStyle;
+  const dot = document.createElement('div');
+  Object.assign(dot.style, {
+    position: 'relative',
+    width: `${s.markerSize}px`,
+    height: `${s.markerSize}px`,
+    boxSizing: 'border-box',
+    borderRadius: '50%',
+    background: s.placeColors[place.kind],
+    border: s.markerBorder,
+    pointerEvents: 'none',
+  });
+  const label = document.createElement('div');
+  label.textContent = place.label;
+  Object.assign(label.style, s.labelStyle, { position: 'absolute' }, labelPosition(place.labelSide));
+  dot.append(label);
+  return dot;
 }
 
 // Crée le globe stylisé (océans unis, pays en polygones) dans l'élément donné.
@@ -41,21 +62,12 @@ export function createGlobe(container: HTMLElement): GlobeScene {
     .polygonSideColor(() => s.landSide)
     .polygonStrokeColor(() => s.border)
     .polygonAltitude(s.landAltitude)
-    // Lieux : un point et une étiquette permanente
-    .pointColor((d) => s.placeColors[(d as Place).kind])
-    .pointRadius(s.pointRadius)
-    .pointAltitude(s.pointAltitude)
+    // Lieux : marqueurs HTML plats, à l'altitude des extrémités des trajets
     .htmlLat('lat')
     .htmlLng('lng')
-    .htmlAltitude(s.labelAltitude)
-    .htmlElement((d) => {
-      const place = d as Place;
-      const el = document.createElement('div');
-      el.textContent = place.label;
-      Object.assign(el.style, s.labelStyle);
-      el.style.translate = labelTranslate(place.labelSide);
-      return el;
-    });
+    .htmlAltitude(s.flow.baseAltitude)
+    .htmlElement((d) => markerElement(d as Place))
+    .htmlTransitionDuration(0);
 
   // Sphère unie, sans texture
   const material = globe.globeMaterial() as unknown as {
@@ -88,7 +100,7 @@ export function createGlobe(container: HTMLElement): GlobeScene {
     flows: createFlows(globe, specs),
     setPlaces(ids) {
       const visible = places.filter((p) => ids.includes(p.id));
-      globe.pointsData(visible).htmlElementsData(visible);
+      globe.htmlElementsData(visible);
     },
     flyTo(view, ms) {
       globe.pointOfView(view, ms);
