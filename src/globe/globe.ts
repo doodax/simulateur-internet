@@ -47,9 +47,7 @@ export function createGlobe(container: HTMLElement) {
 
   globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio, s.maxPixelRatio));
 
-  const controls = globe.controls();
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = s.autoRotateSpeed;
+  globe.pointOfView(s.initialView, 0);
 
   startPackets(globe, arcs);
 

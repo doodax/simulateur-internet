@@ -11,7 +11,8 @@ export const globeStyle = {
   border: '#05080f', // frontières
   showAtmosphere: false,
   landAltitude: 0.006,
-  autoRotateSpeed: 0.5,
+  // Vue de départ (centrée sur la Suisse) ; altitude en rayons de globe
+  initialView: { lat: 46.8, lng: 8.2, altitude: 2.5 },
   maxPixelRatio: 2, // limite la charge GPU sur les PC d'école
 
   // Lieux marqués

@@ -30,7 +30,12 @@ npm run preview    # prévisualiser dist/ : http://localhost:4173
 ```
 
 La version construite (`dist/`) est un site statique : elle se publie telle quelle sur GitHub Pages.
-Pour la consulter en local, utiliser `npm run preview` (ouvrir `dist/index.html` par double-clic n'est pas testé).
+Elle s'ouvre aussi directement : double-clic sur `dist/index.html`, sans Node ni serveur.
+Pour cela, le build produit un script classique et non un module ES (Chrome bloque les modules en `file://`) :
+voir `vite.config.ts`. En développement (`npm run dev`), les modules ES restent utilisés.
+
+La vue de départ du globe (centrée sur la Suisse) se règle dans `src/globe/style.ts` (`initialView`).
+Le globe ne tourne pas tout seul : on le fait pivoter à la souris.
 
 Données du globe : voir [`docs/sources-donnees.md`](docs/sources-donnees.md).
 
