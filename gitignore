@@ -1,0 +1,24 @@
+# Dépendances et build
+node_modules/
+dist/
+.vite/
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Éditeurs et systèmes
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code (réglages locaux)
+.claude/settings.local.json
