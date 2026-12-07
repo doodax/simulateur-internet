@@ -23,6 +23,10 @@ le vocabulaire minimum, et pourquoi cela pose des enjeux géopolitiques, straté
 - **Globe.gl** (three.js) pour le globe et les arcs animés.
 - **SVG** (ou Canvas) pour les vues schématiques des niveaux bas (café, routeur, paquet).
 - Pas de framework UI lourd sans le demander d'abord.
+- **Globe stylisé, pas de texture photo** : océans unis, continents en polygones Natural Earth 110m
+  (domaine public), style sobre et très contrasté pour rester lisible au projecteur.
+  Tout le style (couleurs, données des pays) est isolé dans `src/globe/style.ts`.
+  Source des données : `docs/sources-donnees.md`.
 - Hébergement prévu : GitHub Pages.
 - Développement sous **Windows** (PowerShell). Les élèves sont aussi sous Windows.
 
@@ -63,6 +67,7 @@ Les niveaux 4 et 5 ne sont pas géographiques : on change de vue, on ne zoome pa
 - Ne pas ajouter de dépendance sans dire pourquoi.
 - Code commenté sobrement, en français ou en anglais, mais cohérent dans un même fichier.
 - Textes de l'interface en **français**.
+- Quand une commande, une dépendance ou la structure change, mettre à jour le README dans le même commit.
 
 ## Exactitude du contenu
 

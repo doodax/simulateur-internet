@@ -20,4 +20,20 @@ En préparation (v1, mode enseignant).
 
 Prérequis : Node.js LTS, Git.
 
-Le projet Vite + TypeScript sera initialisé à la première étape de développement.
+Commandes (à lancer à la racine du projet, dans PowerShell) :
+
+```powershell
+npm install        # installer les dépendances (une seule fois)
+npm run dev        # lancer en local : http://localhost:5173, rechargement automatique
+npm run build      # vérifier les types et construire la version statique dans dist/
+npm run preview    # prévisualiser dist/ : http://localhost:4173
+```
+
+La version construite (`dist/`) est un site statique : elle se publie telle quelle sur GitHub Pages.
+Pour la consulter en local, utiliser `npm run preview` (ouvrir `dist/index.html` par double-clic n'est pas testé).
+
+Données du globe : voir [`docs/sources-donnees.md`](docs/sources-donnees.md).
+
+Lieux marqués et arcs du globe : [`content/places.json`](content/places.json) (noms, coordonnées, arcs).
+Ce fichier est intégré au build : après une modification, `npm run dev` se met à jour tout seul,
+et `npm run build` régénère `dist/`. L'apparence (couleurs, tailles) est dans `src/globe/style.ts`.

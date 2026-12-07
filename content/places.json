@@ -1,0 +1,7 @@
+{
+  "places": [
+    { "id": "lausanne", "label": "Lausanne", "lat": 46.52, "lng": 6.63 },
+    { "id": "montreal", "label": "Montréal", "lat": 45.5, "lng": -73.57 }
+  ],
+  "arcs": [{ "from": "lausanne", "to": "montreal" }]
+}
