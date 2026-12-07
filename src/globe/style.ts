@@ -19,13 +19,8 @@ export const globeStyle = {
   landAltitude: 0.004, // minimale sans trous : plus bas, l'océan perce les terres en vue éloignée
   maxPixelRatio: 2, // limite la charge GPU sur les PC d'école
 
-  // Vues de caméra, par moment du récit (l'id vient de content/steps/)
+  // Vue au chargement. Ensuite, chaque étape donne sa cible de caméra (content/steps/, champ « camera »).
   initialView: { lat: 46.8, lng: 8.2, altitude: 2.5 } as View,
-  cameras: {
-    prompt: { lat: 46.8, lng: 8.2, altitude: 2.5 },
-    imagine: { lat: 25, lng: -33, altitude: 3.2 }, // vue de côté : on voit l'arc monter
-    reality: { lat: 45, lng: -30, altitude: 2.0 }, // vue de dessus : on voit tout le trajet
-  } as Record<string, View>,
 
   // Caméra qui suit le vrai trajet segment par segment :
   // altitude = minAltitude + longueur du segment (en degrés) × altitudePerDeg
@@ -64,6 +59,7 @@ export const globeStyle = {
     packetSize: 11, // px, diamètre du paquet (liseré compris)
     speedDegPerSec: 14,
     minTravelMs: 1500, // durée minimale d'un passage du paquet (sinon trop rapide sur les segments courts)
+    dimOpacity: 0.3, // segments visibles mais pas « en évidence » dans la fiche de l'étape
   },
 } as const;
 

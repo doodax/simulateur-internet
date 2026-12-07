@@ -8,5 +8,160 @@
     "term": "câble sous-marin",
     "definition": "Câble de fibres optiques posé au fond de la mer, qui relie des continents.",
     "aVerifier": true
+  },
+  "application": {
+    "term": "application",
+    "definition": "Programme installé sur un appareil, par exemple WhatsApp sur un téléphone.",
+    "aVerifier": true
+  },
+  "fichier": {
+    "term": "fichier",
+    "definition": "Ensemble de données enregistré sous un nom, par exemple une photo.",
+    "aVerifier": true
+  },
+  "octet": {
+    "term": "octet",
+    "definition": "Unité de quantité d'information, égale à 8 bits. 1 kilooctet (ko) = 1 000 octets ; 1 mégaoctet (Mo) = 1 000 ko.",
+    "aVerifier": true
+  },
+  "compression": {
+    "term": "compression",
+    "definition": "Réduction de la taille d'un fichier. Pour une photo, on accepte souvent de perdre un peu de détail.",
+    "aVerifier": true
+  },
+  "chiffrement-de-bout-en-bout": {
+    "term": "chiffrement de bout en bout",
+    "definition": "Chiffrement où seuls l'expéditeur et le destinataire ont les clés : les serveurs qui transmettent le message ne peuvent pas le lire.",
+    "aVerifier": true
+  },
+  "cle": {
+    "term": "clé",
+    "definition": "Information secrète qui permet de chiffrer ou de déchiffrer un message.",
+    "aVerifier": true
+  },
+  "paquet": {
+    "term": "paquet",
+    "definition": "Petit morceau de données envoyé sur le réseau, avec des informations pour l'acheminer (adresses, numéro d'ordre…).",
+    "aVerifier": true
+  },
+  "adresse-ip": {
+    "term": "adresse IP",
+    "definition": "Numéro qui identifie un appareil sur un réseau, pour que les paquets sachent où aller.",
+    "aVerifier": true
+  },
+  "port": {
+    "term": "port",
+    "definition": "Numéro qui indique à quel programme d'un appareil un paquet est destiné.",
+    "aVerifier": true
+  },
+  "tcp": {
+    "term": "TCP",
+    "definition": "Protocole qui numérote les paquets, vérifie qu'ils arrivent tous, fait renvoyer ceux qui manquent et les remet dans l'ordre.",
+    "aVerifier": true
+  },
+  "quatre-couches": {
+    "term": "4 couches (TCP/IP)",
+    "definition": "Modèle qui range le travail du réseau en 4 étages : application, transport (TCP), Internet (IP) et accès au réseau (Wi-Fi, fibre…).",
+    "aVerifier": true
+  },
+  "wi-fi": {
+    "term": "Wi-Fi",
+    "definition": "Réseau sans fil qui relie un appareil à une borne par ondes radio.",
+    "aVerifier": true
+  },
+  "point-d-acces": {
+    "term": "point d'accès",
+    "definition": "Borne Wi-Fi qui relie les appareils sans fil au réseau.",
+    "aVerifier": true
+  },
+  "metadonnees": {
+    "term": "métadonnées",
+    "definition": "Données sur les données : qui communique avec qui, quand, d'où, combien de temps… sans le contenu lui-même.",
+    "aVerifier": true
+  },
+  "tls": {
+    "term": "TLS",
+    "definition": "Protocole qui chiffre la connexion entre un appareil et un serveur ; c'est le cadenas des sites en https.",
+    "aVerifier": true
+  },
+  "routeur": {
+    "term": "routeur",
+    "definition": "Appareil qui fait passer les paquets d'un réseau à un autre, en choisissant la direction à prendre.",
+    "aVerifier": true
+  },
+  "adresse-ip-privee": {
+    "term": "adresse IP privée",
+    "definition": "Adresse utilisée seulement à l'intérieur d'un réseau local (maison, café, école) ; on ne peut pas la joindre directement depuis Internet.",
+    "aVerifier": true
+  },
+  "adresse-ip-publique": {
+    "term": "adresse IP publique",
+    "definition": "Adresse visible sur Internet. Les appareils d'un même réseau local partagent souvent la même.",
+    "aVerifier": true
+  },
+  "nat": {
+    "term": "NAT",
+    "definition": "Traduction d'adresses : le routeur remplace l'adresse privée de l'appareil par son adresse publique, et fait l'inverse pour les réponses.",
+    "aVerifier": true
+  },
+  "fai": {
+    "term": "FAI",
+    "definition": "Fournisseur d'accès à Internet : entreprise qui relie ses clients (maison, café, école) au reste d'Internet.",
+    "aVerifier": true
+  },
+  "fibre-optique": {
+    "term": "fibre optique",
+    "definition": "Fil de verre très fin qui transporte l'information sous forme de lumière.",
+    "aVerifier": true
+  },
+  "datacenter": {
+    "term": "datacenter",
+    "definition": "Bâtiment rempli de serveurs, avec alimentation électrique, refroidissement et connexions de secours.",
+    "aVerifier": true
+  },
+  "serveur": {
+    "term": "serveur",
+    "definition": "Ordinateur qui rend un service à d'autres appareils : stocker, transmettre, répondre.",
+    "aVerifier": true
+  },
+  "cloud": {
+    "term": "cloud",
+    "definition": "Stockage et services fournis par les serveurs d'une entreprise, accessibles par Internet.",
+    "aVerifier": true
+  },
+  "notification-push": {
+    "term": "notification push",
+    "definition": "Message envoyé par un service (Google sur Android, Apple sur iPhone) pour réveiller une application sur un téléphone.",
+    "aVerifier": true
+  },
+  "latence": {
+    "term": "latence",
+    "definition": "Temps que met une information pour aller d'un point à un autre, mesuré en millisecondes (ms).",
+    "aVerifier": true
+  },
+  "debit": {
+    "term": "débit",
+    "definition": "Quantité de données transmise par seconde, par exemple en mégabits par seconde (Mbit/s).",
+    "aVerifier": true
+  },
+  "dechiffrement": {
+    "term": "déchiffrement",
+    "definition": "Opération qui, avec la bonne clé, rend lisible un message chiffré.",
+    "aVerifier": true
+  },
+  "accuse-de-reception": {
+    "term": "accusé de réception",
+    "definition": "Petit message qui confirme que des données sont bien arrivées.",
+    "aVerifier": true
+  },
+  "sauvegarde": {
+    "term": "sauvegarde",
+    "definition": "Copie de données gardée ailleurs, pour pouvoir les récupérer en cas de perte.",
+    "aVerifier": true
+  },
+  "synchronisation": {
+    "term": "synchronisation",
+    "definition": "Mise à jour automatique pour que les mêmes données soient identiques sur plusieurs appareils ou serveurs.",
+    "aVerifier": true
   }
 }

@@ -13,21 +13,21 @@
       "from": "meta",
       "to": "atterrissement-europe",
       "kind": "terrestre",
-      "label": "Serveur Meta → station d'atterrissement de Saint-Hilaire-de-Riez (France)"
+      "label": "Serveur Meta → station d'atterrissement du Porge (France, près de Bordeaux)"
     },
     {
       "id": "cable-transatlantique",
       "from": "atterrissement-europe",
       "to": "atterrissement-amerique",
       "kind": "cable",
-      "label": "Câble sous-marin Dunant à travers l'Atlantique"
+      "label": "Câble sous-marin Amitié à travers l'Atlantique"
     },
     {
       "id": "atterrissement-amerique-montreal",
       "from": "atterrissement-amerique",
       "to": "montreal",
       "kind": "terrestre",
-      "label": "Station d'atterrissement de Virginia Beach (États-Unis) → Montréal"
+      "label": "Lynn (États-Unis, près de Boston) → Montréal, par voie terrestre"
     }
   ]
 }

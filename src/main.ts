@@ -1,4 +1,6 @@
 import { createGlobe } from './globe/globe';
-import { startStory } from './story/story';
+import { showErrors, startEngine } from './story/engine';
+import { errors, steps } from './story/steps';
 
-startStory(createGlobe(document.getElementById('globe')!));
+if (errors.length) showErrors(errors);
+else startEngine(createGlobe(document.getElementById('globe')!), steps);

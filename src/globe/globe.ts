@@ -12,6 +12,8 @@ export interface GlobeScene {
   flyTo(view: View, ms: number): void;
   // Cadre un arc en entier ; leftCoverPx = largeur masquée à gauche par un panneau
   flyToArc(arc: ArcLink, ms: number, leftCoverPx: number): void;
+  // Met en pause (false) ou reprend (true) le rendu, quand une vue rapprochée recouvre le globe
+  setRendering(on: boolean): void;
 }
 
 // Position de l'étiquette autour de la pastille, selon le côté choisi dans content/places.json.
@@ -96,6 +98,8 @@ export function createGlobe(container: HTMLElement): GlobeScene {
     });
   }
 
+  let rendering = true;
+
   return {
     flows: createFlows(globe, specs),
     setPlaces(ids) {
@@ -113,6 +117,12 @@ export function createGlobe(container: HTMLElement): GlobeScene {
         shiftPx: leftCoverPx / 2, // centre de la zone restée libre
       });
       globe.pointOfView(view, ms);
+    },
+    setRendering(on) {
+      if (on === rendering) return;
+      rendering = on;
+      if (on) globe.resumeAnimation();
+      else globe.pauseAnimation();
     },
   };
 }

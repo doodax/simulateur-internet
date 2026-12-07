@@ -24,24 +24,28 @@
 .panel ol.following li.current { color: #fff; font-weight: 700; }
 .panel .fact { border-left: 4px solid #3dd5f3; padding-left: 12px; }
 .panel .small { font-size: 15px; color: #c9d1dc; }
+.panel h3 { margin: 14px 0 6px; font-size: 18px; }
 .panel dl { margin: 0 0 10px; font-size: 16px; }
 .panel dt { font-weight: 700; }
 .panel dd { margin: 0 0 6px; }
 .panel a { color: #3dd5f3; }
-.panel nav { flex-shrink: 0; display: flex; gap: 10px; align-items: center; margin-top: 8px; }
-.panel nav span { flex: 1; text-align: center; color: #c9d1dc; }
+.panel .counter { flex-shrink: 0; margin: 10px 0 0; text-align: center; color: #c9d1dc; font-size: 16px; }
+/* Commandes : grosses cibles pour le doigt (au moins 56 px de haut) */
+.panel nav { flex-shrink: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
 .panel button {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 18px;
+  min-height: 56px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #ffc233;
   color: #05080f;
-  font: 700 18px system-ui, sans-serif;
+  font: 700 17px system-ui, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
 }
+.panel button.play { background: #e8e4d8; }
+.panel button:focus-visible { outline: 3px solid #3dd5f3; outline-offset: 2px; }
 .panel button:disabled { opacity: 0.35; cursor: default; }
 @media (max-width: 900px) {
   .panel { left: 8px; right: 8px; bottom: 8px; width: auto; font-size: 16px; }

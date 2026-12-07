@@ -51,8 +51,8 @@ Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils so
 2. **L'idée reçue.** L'application montre ce que l'on imagine souvent : un arc qui monte très haut au-dessus du globe,
    comme vers un satellite. Titre : « Ce qu'on imagine souvent ».
 3. **Le vrai trajet.** L'arc se dissout, puis le vrai trajet apparaît en segments :
-   Lausanne → serveur Meta (Europe, position simplifiée) → atterrissement du câble côté Europe
-   → câble transatlantique → atterrissement côté Amérique → Montréal.
+   Lausanne → serveur Meta (Europe, position simplifiée) → station d'atterrissement du Porge (près de Bordeaux)
+   → câble transatlantique Amitié → station d'atterrissement de Lynn (près de Boston) → tronçon terrestre jusqu'à Montréal.
 
 - **Fait affiché :** « On estime que plus de 99 % du trafic de données intercontinental passe par des câbles sous-marins.
   Les satellites en transportent une petite part. »
@@ -61,8 +61,9 @@ Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils so
 - **Enjeu à développer : Starlink.** Les constellations de satellites comme Starlink sont un enjeu géopolitique
   (dépendance à une entreprise privée). À traiter en classe ; faits et exemples à sourcer avant d'écrire le moindre texte.
   <!-- À VÉRIFIER -->
-- **Positions :** les ports d'atterrissement et le câble transatlantique doivent être réels et sourcés ;
-  le serveur Meta reste une position symbolique en Europe. <!-- À VÉRIFIER -->
+- **Positions :** le câble transatlantique (Amitié) et ses points d'atterrissement sont réels et sourcés
+  (voir « Faits vérifiés et sources ») ; le serveur Meta reste une position symbolique en Europe.
+  Coordonnées utilisées : `docs/sources-donnees.md`.
 
 ## Question finale
 
@@ -76,7 +77,8 @@ et jusqu'à 30 jours sur le serveur Meta. Même « Supprimer pour tous » n'effa
 - Le DNS et l'ouverture de la connexion TCP/TLS sont déjà faits avant l'envoi.
 - Un seul trajet réseau dessiné ; en réalité, il varie d'un envoi à l'autre.
 - Étape 0 : l'arc « satellite » est une idée reçue dessinée, pas un trajet réel.
-- Le serveur Meta a une position symbolique en Europe ; le câble et ses points d'atterrissement seront réels.
+- Le serveur Meta a une position symbolique en Europe ; le câble (Amitié) et ses points d'atterrissement sont réels.
+- Le câble est un choix plausible : on ne peut pas savoir quel câble un paquet emprunte.
 - Alice et Bob sont sur Android ; sur iPhone, l'enjeu est le même avec iCloud.
 
 ## Faits vérifiés et sources
@@ -94,13 +96,20 @@ et jusqu'à 30 jours sur le serveur Meta. Même « Supprimer pour tous » n'effa
   le chiffre cité pour les satellites (0,37 % de la capacité internationale des États-Unis) vient de statistiques de la FCC
   qui datent de 2013 et ne concerne ni le trafic mondial ni Starlink.
 
+- Câble Amitié : câble transatlantique qui relie Lynn (Massachusetts, États-Unis) au Porge (France) et à Bude (Royaume-Uni) ;
+  consortium Meta (plus de 80 % de la propriété), Microsoft, Aqua Comms et Vodafone ; en service depuis le 16 juillet 2023 :
+  [Submarine Networks, « Amitié/AEC-3 »](https://submarinenetworks.com/en/systems/trans-atlantic/amitie).
+  La page donne 6 783 km de longueur totale, mais ses trois tronçons additionnés font 6 792 km : la longueur n'est pas affichée.
+  Seule la branche Le Porge → Lynn est dessinée.
+
 ## À vérifier
 
 - [ ] Latence réelle Lausanne–Montréal, vers un serveur réellement situé à Montréal
       (attention : le site de Tourisme Montréal répond depuis un CDN européen, ~6 ms).
 - [ ] Starlink : la source TeleGeography ne le mentionne pas. Trouver une source pour la part des satellites
       (Starlink compris) et préparer l'enjeu géopolitique (dépendance à une entreprise privée).
-- [ ] Choisir un câble transatlantique réel et ses deux points d'atterrissement (Europe, Amérique) ; sourcer, et vérifier la licence avant tout usage de données de câbles.
+- [x] Choisir un câble transatlantique réel et ses deux points d'atterrissement (Europe, Amérique) ; sourcer, et vérifier la licence avant tout usage de données de câbles.
+      Choix : Amitié, Le Porge → Lynn (voir « Faits vérifiés et sources ») ; aucune donnée de câbles importée (`docs/sources-donnees.md`).
 - [ ] « Supprimer pour tous » sur Android : effet sur Google Photos et les sauvegardes
       ([The Next Web, 2019](https://thenextweb.com/news/whatsapp-delete-everyone-android-iphone)).
 

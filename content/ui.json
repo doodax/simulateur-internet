@@ -1,7 +1,12 @@
 {
   "next": "Suivant",
   "previous": "Précédent",
+  "play": "Lecture",
+  "pause": "Pause",
+  "step": "Étape",
+  "comingSoon": "Vue à venir",
   "vocabulary": "Vocabulaire",
   "source": "Source",
-  "simplification": "Ce que l'on simplifie"
+  "simplification": "Ce que l'on simplifie",
+  "invalidSteps": "Fiches à corriger (content/steps/)"
 }

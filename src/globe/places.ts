@@ -1,6 +1,7 @@
 // Lieux et trajets du globe, lus depuis content/ (modifiables sans toucher au code).
 import placesData from '../../content/places.json';
 import routeData from '../../content/route.json';
+import { SATELLITE_ID } from '../story/fiche';
 
 export type PlaceKind = 'ville' | 'serveur' | 'atterrissement';
 export type LabelSide = 'top' | 'bottom' | 'left' | 'right';
@@ -44,7 +45,7 @@ function link(from: string, to: string): ArcLink | null {
   return { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng };
 }
 
-export const SATELLITE_ID = 'satellite';
+export { SATELLITE_ID };
 
 // Arc « idée reçue » (étape 0)
 const satelliteArc = link(routeData.satellite.from, routeData.satellite.to);

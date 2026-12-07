@@ -27,17 +27,20 @@ Fichiers : `content/places.json` (lieux) et `content/route.json` (segments).
 |---|---|---|---|
 | Lausanne | Alice | 46,52 N ; 6,63 E | coordonnées de la ville |
 | Serveur Meta (Europe) | **position symbolique**, ce n'est pas un datacenter réel | 50,0 N ; 4,0 E | choix du projet (scénario : « un seul serveur Meta en Europe ») |
-| Saint-Hilaire-de-Riez (France) | station d'atterrissement de La Parée Préneau (Orange), câble Dunant | 46,72 N ; 1,95 O | [Google Cloud](https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service/), [Wikipédia](https://en.wikipedia.org/wiki/Dunant_(submarine_communications_cable)) |
-| Virginia Beach (États-Unis) | station d'atterrissement de Virginia Beach (Telxius), câble Dunant | 36,85 N ; 75,98 O | mêmes sources, et [TE SubCom](https://www.subcom.com/documents/2021/Dunant_RFS_Final_3FEBRUARY2021.pdf) |
+| Le Porge (France, près de Bordeaux) | station d'atterrissement du Porge (Orange), câble Amitié | 44,87 N ; 1,09 O | [Submarine Networks](https://submarinenetworks.com/en/systems/trans-atlantic/amitie) |
+| Lynn (Massachusetts, États-Unis, près de Boston) | station d'atterrissement de Lynn (Edge USA, filiale de Meta), câble Amitié | 42,47 N ; 70,95 O | même source |
 | Montréal | Bob | 45,5 N ; 73,57 O | coordonnées de la ville |
 
 <!-- À VÉRIFIER : les coordonnées des villes sont arrondies et à confirmer ; les stations d'atterrissement sont placées au centre de la commune, pas à l'emplacement exact des installations. -->
 
-- **Câble choisi :** Dunant (Google), ready for service le 19 janvier 2021 d'après Google. Les sources divergent sur
-  la date de mise en service (septembre 2020 selon Wikipédia) et sur la longueur (6 400 ou 6 600 km) : ni l'une ni l'autre n'est affichée.
-- **Trajet illustratif :** le câble sert d'exemple de câble transatlantique réel. Le trajet réel varie d'un envoi à l'autre,
-  et rien ne dit que WhatsApp emprunte ce câble. Les segments terrestres (Lausanne → serveur Meta → station d'atterrissement,
-  Virginia Beach → Montréal) sont des arcs simplifiés, pas des itinéraires réels. Le tracé en mer est aussi un arc simplifié.
+- **Câble choisi :** Amitié, dont Meta détient plus de 80 % (consortium avec Microsoft, Aqua Comms et Vodafone),
+  en service depuis le 16 juillet 2023 (même source). Il a remplacé le câble Dunant de Google, choisi d'abord :
+  un câble de Google pour une photo WhatsApp, et une arrivée en Virginie loin de Montréal, étaient peu cohérents.
+  La longueur n'est pas affichée (la source donne 6 783 km, mais ses tronçons additionnés font 6 792 km).
+  La branche vers Bude (Royaume-Uni) n'est pas dessinée.
+- **Choix plausible :** on ne peut pas savoir quel câble un paquet emprunte ; le trajet réel varie d'un envoi à l'autre.
+  Les segments terrestres (Lausanne → serveur Meta → Le Porge, Lynn → Montréal) sont des arcs simplifiés,
+  pas des itinéraires réels. Le tracé en mer est aussi un arc simplifié.
 - **Licence :** aucune donnée de câbles n'est importée. Les données géographiques de câbles de TeleGeography relèvent d'une
   licence commerciale (aucune licence ouverte trouvée) ; le projet n'utilise que deux paires de coordonnées de communes.
 - **Fait affiché à l'étape 0 :** voir `docs/scenario.md`, « Faits vérifiés et sources » (TeleGeography, 2023). Starlink n'est pas affiché :

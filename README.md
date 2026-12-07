@@ -27,7 +27,14 @@ npm install        # installer les dépendances (une seule fois)
 npm run dev        # lancer en local : http://localhost:5173, rechargement automatique
 npm run build      # vérifier les types et construire la version statique dans dist/
 npm run preview    # prévisualiser dist/ : http://localhost:4173
+npm run verifier   # construire dist/, puis dérouler le récit 0 → 10 → 0 dans Edge et relever les erreurs
 ```
+
+`npm run build` échoue si une fiche de `content/steps/` est invalide (champ manquant, identifiant inconnu…),
+avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge (installé sur Windows)
+sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
+teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
+On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
 
 La version construite (`dist/`) est un site statique : elle se publie telle quelle sur GitHub Pages.
 Elle s'ouvre aussi directement : double-clic sur `dist/index.html`, sans Node ni serveur.
@@ -36,37 +43,93 @@ voir `vite.config.ts`. En développement (`npm run dev`), les modules ES restent
 
 La vue de départ du globe (centrée sur la Suisse) se règle dans `src/globe/style.ts` (`initialView`).
 Le globe ne tourne pas tout seul : on le fait pivoter à la souris ou au doigt (un doigt pour pivoter, deux pour zoomer).
-Au clavier, `→` / `Espace` passent à l'étape suivante et `←` revient en arrière.
+
+### Piloter le récit
+
+| Action | Bouton | Clavier |
+|---|---|---|
+| Étape suivante | « Suivant ▶ » | `→`, `Page suivante`, `Espace` |
+| Étape précédente | « ◀ Précédent » | `←`, `Page précédente` |
+| Lecture / pause | « ▶ Lecture » | `P` |
+
+`Page précédente` / `Page suivante` sont les touches qu'envoient la plupart des télécommandes de présentation.
+En lecture, chaque étape reste affichée 15 secondes après son animation (réglable par fiche, champ `duree`).
+Les boutons ne prennent pas le focus au clic : `Espace` n'avance jamais de deux étapes.
 
 Données du globe : voir [`docs/sources-donnees.md`](docs/sources-donnees.md).
+Points qui attendent une relecture : [`docs/a-relire.md`](docs/a-relire.md).
 
 ### Contenu modifiable sans toucher au code (`content/`)
 
 | Fichier | Contenu |
 |---|---|
+| `content/steps/*.md` | Une fiche par étape du récit (ou par partie d'étape : l'étape 0 en a trois) |
 | `content/places.json` | Lieux : nom, coordonnées, type, côté de l'étiquette |
 | `content/route.json` | Arc « satellite » et segments du vrai trajet, dans l'ordre |
-| `content/steps/00-ce-quon-imagine.json` | Textes de l'étape 0 : question, idée reçue, vrai trajet, fait et source |
-| `content/glossary.json` | Vocabulaire (satellite, câble sous-marin) |
-| `content/ui.json` | Libellés de l'interface (boutons, rubriques) |
+| `content/glossary.json` | Vocabulaire : terme et définition, cités par les fiches |
+| `content/ui.json` | Libellés de l'interface (boutons, rubriques, « Vue à venir ») |
 
 Ces fichiers sont intégrés au build : après une modification, `npm run dev` se met à jour tout seul,
 et `npm run build` régénère `dist/`.
 
+#### Format d'une fiche
+
+Les fiches sont lues dans l'ordre de leur nom de fichier (`00-1-…`, `00-2-…`, `01-…`).
+Un en-tête entre deux lignes `---`, puis le texte affiché, en paragraphes séparés par une ligne vide.
+Les commentaires `<!-- … -->` ne sont pas affichés (on y met `À VÉRIFIER`, voir CLAUDE.md).
+
+```markdown
+---
+etape: 8
+titre: Le câble transatlantique
+niveau: 1                 # niveau de zoom, 1 à 5
+vue: globe                # globe (niveaux 1 à 3) ou rapprochee (niveaux 4 et 5)
+scene: globe              # globe, lieu ou paquet
+camera: { lat: 46, lng: -52, altitude: 1.6 }   # obligatoire pour la vue globe
+trajet:
+  visibles: [lausanne-meta, meta-atterrissement-europe, cable-transatlantique, atterrissement-amerique-montreal]
+  evidence: [cable-transatlantique]   # les autres segments visibles sont estompés
+lieux: [lausanne, meta, atterrissement-europe, atterrissement-amerique, montreal]
+vocabulaire: [cable-sous-marin, latence, debit]   # identifiants de content/glossary.json
+---
+Premier paragraphe.
+
+Deuxième paragraphe.
+```
+
+Champs facultatifs : `parametres` (pour la scène `lieu` : `lieu` et `personne`), `trajet.revelation: suivre`
+(la caméra suit les segments un par un, comme à l'étape 0), `copies` (numéros des copies de la photo
+créées à cette étape, pour le compteur à venir), `fait`, `source` (`label` et `url`),
+`simplification`, `duree` (secondes, en mode lecture).
+Les identifiants de lieux, de segments et de vocabulaire doivent exister dans `content/` : sinon le build échoue.
+
 ### Code
 
-- `src/globe/style.ts` : toute l'apparence (couleurs, tailles en pixels, altitudes, vues de caméra,
-  cadrage de la caméra qui suit le trajet, vitesse du paquet).
+- `src/globe/style.ts` : toute l'apparence (couleurs, tailles en pixels, altitudes, vue de départ,
+  cadrage de la caméra qui suit le trajet, vitesse du paquet). Les cibles de caméra des étapes sont dans les fiches.
 - `src/globe/globe.ts` : création du globe et des marqueurs de lieux (pastilles HTML plates, taille fixe à l'écran).
 - `src/globe/arc.ts` : géométrie d'un trajet (grand cercle + altitude).
 - `src/globe/flows.ts` : ligne fine de chaque trajet et « paquet » qui la parcourt en boucle,
   qui apparaissent ou se dissolvent. Épaisseur et taille constantes à l'écran, quel que soit le zoom.
   Le paquet est un symbole, pas le nombre réel de paquets.
 - `src/globe/camera.ts` : cadrage automatique de la caméra sur un segment du trajet.
-- `src/story/story.ts` : enchaînement de l'étape 0 (question, idée reçue, dissolution,
-  puis vrai trajet : la caméra suit chaque segment, puis revient à la vue d'ensemble).
-- `src/ui/panel.ts` : panneau de texte et boutons ; met en évidence le segment que montre la caméra.
+- `src/story/fiche.ts` : lecture et validation d'une fiche (en-tête, texte, espaces insécables
+  de la typographie française). Utilisé par l'application et par `vite.config.ts` au build.
+- `src/story/steps.ts` : charge toutes les fiches de `content/steps/` (intégrées au build).
+- `src/story/engine.ts` : moteur du récit (étape courante, précédent / suivant, lecture / pause, clavier).
+  Il ne connaît que le contrat `Scene` et ne dépend d'aucune vue en particulier.
+- `src/scenes/types.ts` : contrat d'une scène (`enter` à chaque étape, `leave` quand on change de scène).
+- `src/scenes/globe.ts` : scène globe (caméra, segments visibles ou en évidence, révélation du trajet de l'étape 0).
+- `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites.
+- `src/scenes/index.ts` : registre des scènes. Pour brancher une vraie scène (`lieu`, `paquet`),
+  écrire le fichier puis l'ajouter à `implementations` : ni le moteur ni les fiches ne changent.
+- `src/ui/panel.ts` : panneau de texte, vocabulaire et boutons ; met en évidence le segment que montre la caméra.
+- `scripts/verifier-recit.mjs` : vérification dans Edge (`npm run verifier`).
 
-Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les lignes
-de largeur fixe en pixels et le paquet animé).
+Dépendances :
+- `globe.gl` ; `three` (déjà utilisé par globe.gl, déclaré pour dessiner les lignes
+  de largeur fixe en pixels et le paquet animé) ;
+- `js-yaml` : lit l'en-tête des fiches (format YAML, lisible et facile à corriger à la main) ;
+- en développement seulement, `playwright-core` : pilote Edge pour `npm run verifier`
+  (sans télécharger de navigateur : il utilise l'Edge installé).
 Données du câble et des lieux : [`docs/sources-donnees.md`](docs/sources-donnees.md).
