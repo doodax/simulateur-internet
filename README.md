@@ -55,12 +55,18 @@ et `npm run build` régénère `dist/`.
 
 ### Code
 
-- `src/globe/style.ts` : toute l'apparence (couleurs, tailles, vues de caméra, vitesse des points).
+- `src/globe/style.ts` : toute l'apparence (couleurs, tailles en pixels, altitudes, vues de caméra,
+  cadrage de la caméra qui suit le trajet, vitesse du paquet).
+- `src/globe/globe.ts` : création du globe et des marqueurs de lieux (pastilles HTML plates, taille fixe à l'écran).
 - `src/globe/arc.ts` : géométrie d'un trajet (grand cercle + altitude).
-- `src/globe/flows.ts` : trace et petites sphères mobiles de chaque trajet, qui apparaissent ou se dissolvent.
-  Les points sont un symbole des paquets, pas leur nombre réel.
-- `src/story/story.ts` : enchaînement de l'étape 0 (question, idée reçue, dissolution, vrai trajet).
-- `src/ui/panel.ts` : panneau de texte et boutons.
+- `src/globe/flows.ts` : ligne fine de chaque trajet et « paquet » qui la parcourt en boucle,
+  qui apparaissent ou se dissolvent. Épaisseur et taille constantes à l'écran, quel que soit le zoom.
+  Le paquet est un symbole, pas le nombre réel de paquets.
+- `src/globe/camera.ts` : cadrage automatique de la caméra sur un segment du trajet.
+- `src/story/story.ts` : enchaînement de l'étape 0 (question, idée reçue, dissolution,
+  puis vrai trajet : la caméra suit chaque segment, puis revient à la vue d'ensemble).
+- `src/ui/panel.ts` : panneau de texte et boutons ; met en évidence le segment que montre la caméra.
 
-Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les sphères et les tubes).
+Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les lignes
+de largeur fixe en pixels et le paquet animé).
 Données du câble et des lieux : [`docs/sources-donnees.md`](docs/sources-donnees.md).
