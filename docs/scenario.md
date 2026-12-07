@@ -6,7 +6,7 @@
 ## En bref
 
 Alice, au Starbucks de la rue St-Laurent à Lausanne, envoie par WhatsApp une photo à Bob,
-en vacances à Montréal. En 10 étapes, les élèves découvrent qu'un geste banal traverse un océan,
+en vacances à Montréal. Après une étape 0 où ils imaginent d'abord le trajet, puis en 10 étapes, les élèves découvrent qu'un geste banal traverse un océan,
 passe par une entreprise privée et laisse des copies à plusieurs endroits.
 
 - **Alice** : Wi-Fi ouvert du café, smartphone Android (hypothèse).
@@ -28,10 +28,11 @@ Un compteur « Photo × N » augmente à l'écran ; une icône apparaît sur le 
 
 Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils sont chiffrés.
 
-## Les 10 étapes
+## Les étapes (0 à 10)
 
 | Étape | Ce qu'on voit (niveau de zoom) | Ce qu'on explique | Vocabulaire | Enjeu / copie |
 |---|---|---|---|---|
+| 0. Ce qu'on imagine | Le globe : un arc très haut vers un satellite, puis le vrai trajet (1) | Les élèves prédisent le trajet de la photo ; on montre l'idée reçue, puis le vrai trajet. | satellite, câble sous-marin | Idée reçue : les satellites ne transportent qu'une petite part du trafic |
 | 1. Alice envoie la photo | Le café, le téléphone d'Alice (4) | La photo existe d'abord sur le téléphone d'Alice. | application, fichier, octet | Copie 1 |
 | 2. Compression et chiffrement | Le fichier rétrécit, puis se couvre d'un cadenas (5) | WhatsApp réduit la photo (quelques Mo → environ 200 ko) et la chiffre avec une clé que seul Bob pourra utiliser. | compression, chiffrement de bout en bout, clé | Qui détient les clés ? |
 | 3. Découpage en paquets | La photo se découpe en environ 150 paquets étiquetés (5) | Chaque paquet porte une adresse de départ et d'arrivée, et un numéro d'ordre. | paquet, adresse IP, port, TCP, 4 couches | — |
@@ -42,6 +43,26 @@ Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils so
 | 8. Câble transatlantique | Le globe : l'arc traverse l'Atlantique (1) | Les paquets traversent l'océan dans une fibre posée au fond de la mer, en environ 30 ms. | câble sous-marin, latence, débit | Qui possède les câbles ? Que se passe-t-il s'ils sont coupés ? |
 | 9. Chez Bob, à Montréal | L'hôtel, le Wi-Fi, le téléphone de Bob (4) | TCP remet les paquets dans l'ordre, l'appli déchiffre la photo et l'affiche. | déchiffrement, accusé de réception | Copie 3 |
 | 10. La nuit : sauvegardes chez Google | Arcs vers un datacenter de Google depuis les deux téléphones (1) | Les téléphones sauvegardent les conversations sur Google Drive, et la galerie de Bob sur Google Photos. | sauvegarde, synchronisation, cloud | Copies 4 à 6 ; lisibles par Google sauf chiffrement activé |
+
+### Étape 0 — Ce qu'on imagine
+
+1. **Prédiction.** Avant de montrer quoi que ce soit, on demande aux élèves par où passe la photo d'Alice,
+   à main levée ou en dessinant sur l'écran tactile. Le dessin se fait hors de l'application : elle ne le saisit pas.
+2. **L'idée reçue.** L'application montre ce que l'on imagine souvent : un arc qui monte très haut au-dessus du globe,
+   comme vers un satellite. Titre : « Ce qu'on imagine souvent ».
+3. **Le vrai trajet.** L'arc se dissout, puis le vrai trajet apparaît en segments :
+   Lausanne → serveur Meta (Europe, position simplifiée) → atterrissement du câble côté Europe
+   → câble transatlantique → atterrissement côté Amérique → Montréal.
+
+- **Fait affiché :** « On estime que plus de 99 % du trafic de données intercontinental passe par des câbles sous-marins.
+  Les satellites en transportent une petite part. »
+  Source et réserves : voir « Faits vérifiés et sources ».
+- **Vocabulaire :** satellite, câble sous-marin.
+- **Enjeu à développer : Starlink.** Les constellations de satellites comme Starlink sont un enjeu géopolitique
+  (dépendance à une entreprise privée). À traiter en classe ; faits et exemples à sourcer avant d'écrire le moindre texte.
+  <!-- À VÉRIFIER -->
+- **Positions :** les ports d'atterrissement et le câble transatlantique doivent être réels et sourcés ;
+  le serveur Meta reste une position symbolique en Europe. <!-- À VÉRIFIER -->
 
 ## Question finale
 
@@ -54,6 +75,8 @@ et jusqu'à 30 jours sur le serveur Meta. Même « Supprimer pour tous » n'effa
 - Un seul serveur Meta, « en Europe », sans ville précise.
 - Le DNS et l'ouverture de la connexion TCP/TLS sont déjà faits avant l'envoi.
 - Un seul trajet réseau dessiné ; en réalité, il varie d'un envoi à l'autre.
+- Étape 0 : l'arc « satellite » est une idée reçue dessinée, pas un trajet réel.
+- Le serveur Meta a une position symbolique en Europe ; le câble et ses points d'atterrissement seront réels.
 - Alice et Bob sont sur Android ; sur iPhone, l'enjeu est le même avec iCloud.
 
 ## Faits vérifiés et sources
@@ -65,10 +88,19 @@ et jusqu'à 30 jours sur le serveur Meta. Même « Supprimer pour tous » n'effa
 - Notifications push : Google/Apple voient au minimum l'application, l'heure et le compte :
   [EFF](https://www.eff.org/deeplinks/2026/04/how-push-notifications-can-betray-your-privacy-and-what-do-about-it)
 
+- Plus de 99 % du trafic de données intercontinental passe par les câbles sous-marins (estimation) :
+  [TeleGeography, « Do Submarine Cables Account For Over 99% of Intercontinental Data Traffic? », 4 mai 2023](https://resources.telegeography.com/2023-mythbusting-part-3).
+  Réserves de la source : c'est une estimation, faute de données sur le trafic satellitaire intercontinental ;
+  le chiffre cité pour les satellites (0,37 % de la capacité internationale des États-Unis) vient de statistiques de la FCC
+  qui datent de 2013 et ne concerne ni le trafic mondial ni Starlink.
+
 ## À vérifier
 
 - [ ] Latence réelle Lausanne–Montréal, vers un serveur réellement situé à Montréal
       (attention : le site de Tourisme Montréal répond depuis un CDN européen, ~6 ms).
+- [ ] Starlink : la source TeleGeography ne le mentionne pas. Trouver une source pour la part des satellites
+      (Starlink compris) et préparer l'enjeu géopolitique (dépendance à une entreprise privée).
+- [ ] Choisir un câble transatlantique réel et ses deux points d'atterrissement (Europe, Amérique) ; sourcer, et vérifier la licence avant tout usage de données de câbles.
 - [ ] « Supprimer pour tous » sur Android : effet sur Google Photos et les sauvegardes
       ([The Next Web, 2019](https://thenextweb.com/news/whatsapp-delete-everyone-android-iphone)).
 
