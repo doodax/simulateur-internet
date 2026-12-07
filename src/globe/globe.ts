@@ -1,11 +1,34 @@
 import Globe from 'globe.gl';
-import { arcSamples } from './arc';
-import { startPackets } from './packets';
-import { arcs, places, type Place } from './places';
-import { countriesData, globeStyle } from './style';
+import { createFlows, type FlowController, type FlowSpec } from './flows';
+import { places, route, satellite, type Place } from './places';
+import { countriesData, globeStyle, type View } from './style';
+
+export interface GlobeScene {
+  flows: FlowController;
+  // N'affiche que les lieux dont l'id est donné (marqueur + étiquette)
+  setPlaces(ids: string[]): void;
+  // Déplace la caméra vers une vue, en ms millisecondes
+  flyTo(view: View, ms: number): void;
+}
+
+// Décalage de l'étiquette par rapport au point, selon le côté choisi dans content/places.json.
+// Globe.gl centre déjà l'élément sur le point : on ne décale que de la moitié de sa taille + la marge.
+function labelTranslate(side: Place['labelSide']): string {
+  const d = `${globeStyle.labelOffset}px`;
+  switch (side) {
+    case 'top':
+      return `0 calc(-50% - ${d})`;
+    case 'bottom':
+      return `0 calc(50% + ${d})`;
+    case 'left':
+      return `calc(-50% - ${d}) 0`;
+    case 'right':
+      return `calc(50% + ${d}) 0`;
+  }
+}
 
 // Crée le globe stylisé (océans unis, pays en polygones) dans l'élément donné.
-export function createGlobe(container: HTMLElement) {
+export function createGlobe(container: HTMLElement): GlobeScene {
   const s = globeStyle;
   const globe = new Globe(container, { rendererConfig: { antialias: true } })
     .backgroundColor(s.background)
@@ -15,29 +38,21 @@ export function createGlobe(container: HTMLElement) {
     .polygonSideColor(() => s.landSide)
     .polygonStrokeColor(() => s.border)
     .polygonAltitude(s.landAltitude)
-    // Lieux : un point et un libellé permanent
-    .pointsData(places)
-    .pointColor(() => s.pointColor)
+    // Lieux : un point et une étiquette permanente
+    .pointColor((d) => s.placeColors[(d as Place).kind])
     .pointRadius(s.pointRadius)
     .pointAltitude(s.pointAltitude)
-    .htmlElementsData(places)
     .htmlLat('lat')
     .htmlLng('lng')
     .htmlAltitude(s.labelAltitude)
     .htmlElement((d) => {
+      const place = d as Place;
       const el = document.createElement('div');
-      el.textContent = (d as Place).label;
+      el.textContent = place.label;
       Object.assign(el.style, s.labelStyle);
+      el.style.translate = labelTranslate(place.labelSide);
       return el;
-    })
-    // Trace fine du trajet (les points mobiles sont dans packets.ts)
-    .pathsData(arcs.map((arc) => arcSamples(arc, s.arcHeight).map((p) => [p.lat, p.lng, p.alt])))
-    .pathPointLat((p) => (p as number[])[0])
-    .pathPointLng((p) => (p as number[])[1])
-    .pathPointAlt((p) => (p as number[])[2])
-    .pathColor(() => s.trackColor)
-    .pathStroke(s.trackStroke)
-    .pathTransitionDuration(0);
+    });
 
   // Sphère unie, sans texture
   const material = globe.globeMaterial() as unknown as {
@@ -46,10 +61,34 @@ export function createGlobe(container: HTMLElement) {
   material.color.set(s.ocean);
 
   globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio, s.maxPixelRatio));
-
   globe.pointOfView(s.initialView, 0);
 
-  startPackets(globe, arcs);
+  const specs: FlowSpec[] = [];
+  if (satellite) {
+    specs.push({
+      id: satellite.id,
+      arc: satellite.arc,
+      height: s.flow.heights.satellite,
+      color: s.flow.colors.satellite,
+    });
+  }
+  for (const seg of route) {
+    specs.push({
+      id: seg.id,
+      arc: seg.arc,
+      height: s.flow.heights[seg.kind],
+      color: s.flow.colors[seg.kind],
+    });
+  }
 
-  return globe;
+  return {
+    flows: createFlows(globe, specs),
+    setPlaces(ids) {
+      const visible = places.filter((p) => ids.includes(p.id));
+      globe.pointsData(visible).htmlElementsData(visible);
+    },
+    flyTo(view, ms) {
+      globe.pointOfView(view, ms);
+    },
+  };
 }

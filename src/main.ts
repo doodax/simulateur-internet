@@ -1,3 +1,4 @@
 import { createGlobe } from './globe/globe';
+import { startStory } from './story/story';
 
-createGlobe(document.getElementById('globe')!);
+startStory(createGlobe(document.getElementById('globe')!));

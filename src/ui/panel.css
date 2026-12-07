@@ -1,0 +1,45 @@
+.panel {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(5, 8, 15, 0.92);
+  color: #fff;
+  font: 18px/1.4 system-ui, sans-serif;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+}
+.panel .content { overflow-y: auto; min-height: 0; touch-action: pan-y; }
+.panel h2 { margin: 0 0 8px; font-size: 22px; }
+.panel p { margin: 0 0 10px; }
+.panel ol { margin: 0 0 10px; padding-left: 22px; }
+.panel li { margin-bottom: 4px; }
+.panel .fact { border-left: 4px solid #3dd5f3; padding-left: 12px; }
+.panel .small { font-size: 15px; color: #c9d1dc; }
+.panel dl { margin: 0 0 10px; font-size: 16px; }
+.panel dt { font-weight: 700; }
+.panel dd { margin: 0 0 6px; }
+.panel a { color: #3dd5f3; }
+.panel nav { flex-shrink: 0; display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.panel nav span { flex: 1; text-align: center; color: #c9d1dc; }
+.panel button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffc233;
+  color: #05080f;
+  font: 700 18px system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.panel button:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 900px) {
+  .panel { left: 8px; right: 8px; bottom: 8px; width: auto; font-size: 16px; }
+}

@@ -1,1 +1,12 @@
-{}
+{
+  "satellite": {
+    "term": "satellite",
+    "definition": "Objet placé en orbite autour de la Terre, qui peut relayer des signaux.",
+    "aVerifier": true
+  },
+  "cable-sous-marin": {
+    "term": "câble sous-marin",
+    "definition": "Câble de fibres optiques posé au fond de la mer, qui relie des continents.",
+    "aVerifier": true
+  }
+}

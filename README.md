@@ -35,15 +35,32 @@ Pour cela, le build produit un script classique et non un module ES (Chrome bloq
 voir `vite.config.ts`. En développement (`npm run dev`), les modules ES restent utilisés.
 
 La vue de départ du globe (centrée sur la Suisse) se règle dans `src/globe/style.ts` (`initialView`).
-Le globe ne tourne pas tout seul : on le fait pivoter à la souris.
+Le globe ne tourne pas tout seul : on le fait pivoter à la souris ou au doigt (un doigt pour pivoter, deux pour zoomer).
+Au clavier, `→` / `Espace` passent à l'étape suivante et `←` revient en arrière.
 
 Données du globe : voir [`docs/sources-donnees.md`](docs/sources-donnees.md).
 
-Lieux marqués et arcs du globe : [`content/places.json`](content/places.json) (noms, coordonnées, arcs).
-Ce fichier est intégré au build : après une modification, `npm run dev` se met à jour tout seul,
-et `npm run build` régénère `dist/`. L'apparence (couleurs, tailles) est dans `src/globe/style.ts`.
+### Contenu modifiable sans toucher au code (`content/`)
 
-Le trajet entre deux lieux est une trace fine (`src/globe/arc.ts` pour la géométrie) sur laquelle glissent
-de petites sphères (`src/globe/packets.ts`) : un symbole des paquets, pas leur nombre réel.
-Leur nombre, leur taille et leur vitesse se règlent dans `style.ts` (bloc `packets`).
-Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les sphères).
+| Fichier | Contenu |
+|---|---|
+| `content/places.json` | Lieux : nom, coordonnées, type, côté de l'étiquette |
+| `content/route.json` | Arc « satellite » et segments du vrai trajet, dans l'ordre |
+| `content/steps/00-ce-quon-imagine.json` | Textes de l'étape 0 : question, idée reçue, vrai trajet, fait et source |
+| `content/glossary.json` | Vocabulaire (satellite, câble sous-marin) |
+| `content/ui.json` | Libellés de l'interface (boutons, rubriques) |
+
+Ces fichiers sont intégrés au build : après une modification, `npm run dev` se met à jour tout seul,
+et `npm run build` régénère `dist/`.
+
+### Code
+
+- `src/globe/style.ts` : toute l'apparence (couleurs, tailles, vues de caméra, vitesse des points).
+- `src/globe/arc.ts` : géométrie d'un trajet (grand cercle + altitude).
+- `src/globe/flows.ts` : trace et petites sphères mobiles de chaque trajet, qui apparaissent ou se dissolvent.
+  Les points sont un symbole des paquets, pas leur nombre réel.
+- `src/story/story.ts` : enchaînement de l'étape 0 (question, idée reçue, dissolution, vrai trajet).
+- `src/ui/panel.ts` : panneau de texte et boutons.
+
+Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les sphères et les tubes).
+Données du câble et des lieux : [`docs/sources-donnees.md`](docs/sources-donnees.md).

@@ -1,0 +1,33 @@
+{
+  "satellite": { "from": "lausanne", "to": "montreal" },
+  "segments": [
+    {
+      "id": "lausanne-meta",
+      "from": "lausanne",
+      "to": "meta",
+      "kind": "terrestre",
+      "label": "Lausanne → serveur Meta (Europe, position simplifiée)"
+    },
+    {
+      "id": "meta-atterrissement-europe",
+      "from": "meta",
+      "to": "atterrissement-europe",
+      "kind": "terrestre",
+      "label": "Serveur Meta → station d'atterrissement de Saint-Hilaire-de-Riez (France)"
+    },
+    {
+      "id": "cable-transatlantique",
+      "from": "atterrissement-europe",
+      "to": "atterrissement-amerique",
+      "kind": "cable",
+      "label": "Câble sous-marin Dunant à travers l'Atlantique"
+    },
+    {
+      "id": "atterrissement-amerique-montreal",
+      "from": "atterrissement-amerique",
+      "to": "montreal",
+      "kind": "terrestre",
+      "label": "Station d'atterrissement de Virginia Beach (États-Unis) → Montréal"
+    }
+  ]
+}

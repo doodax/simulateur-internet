@@ -1,11 +1,18 @@
-// Lieux et arcs du globe, lus depuis content/places.json (modifiable sans toucher au code).
-import data from '../../content/places.json';
+// Lieux et trajets du globe, lus depuis content/ (modifiables sans toucher au code).
+import placesData from '../../content/places.json';
+import routeData from '../../content/route.json';
+
+export type PlaceKind = 'ville' | 'serveur' | 'atterrissement';
+export type LabelSide = 'top' | 'bottom' | 'left' | 'right';
+export type SegmentKind = 'terrestre' | 'cable';
 
 export interface Place {
   id: string;
   label: string;
   lat: number;
   lng: number;
+  kind: PlaceKind;
+  labelSide: LabelSide;
 }
 
 export interface ArcLink {
@@ -15,15 +22,36 @@ export interface ArcLink {
   endLng: number;
 }
 
-export const places: Place[] = data.places;
+export interface Segment {
+  id: string;
+  kind: SegmentKind;
+  label: string;
+  from: string;
+  to: string;
+  arc: ArcLink;
+}
 
-// Résout les arcs (références par id) en coordonnées ; signale clairement un id inconnu.
-export const arcs: ArcLink[] = data.arcs.flatMap((arc) => {
-  const from = places.find((p) => p.id === arc.from);
-  const to = places.find((p) => p.id === arc.to);
-  if (!from || !to) {
-    console.error(`content/places.json : arc « ${arc.from} → ${arc.to} » ignoré, lieu inconnu.`);
-    return [];
+export const places = placesData.places as Place[];
+
+// Résout deux ids en coordonnées ; signale clairement un id inconnu.
+function link(from: string, to: string): ArcLink | null {
+  const a = places.find((p) => p.id === from);
+  const b = places.find((p) => p.id === to);
+  if (!a || !b) {
+    console.error(`content/route.json : « ${from} → ${to} » ignoré, lieu inconnu.`);
+    return null;
   }
-  return [{ startLat: from.lat, startLng: from.lng, endLat: to.lat, endLng: to.lng }];
+  return { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng };
+}
+
+export const SATELLITE_ID = 'satellite';
+
+// Arc « idée reçue » (étape 0)
+const satelliteArc = link(routeData.satellite.from, routeData.satellite.to);
+export const satellite = satelliteArc ? { id: SATELLITE_ID, arc: satelliteArc } : null;
+
+// Vrai trajet, dans l'ordre
+export const route: Segment[] = routeData.segments.flatMap((seg) => {
+  const arc = link(seg.from, seg.to);
+  return arc ? [{ ...seg, kind: seg.kind as SegmentKind, arc }] : [];
 });

@@ -1,7 +1,9 @@
 {
   "places": [
-    { "id": "lausanne", "label": "Lausanne", "lat": 46.52, "lng": 6.63 },
-    { "id": "montreal", "label": "Montréal", "lat": 45.5, "lng": -73.57 }
-  ],
-  "arcs": [{ "from": "lausanne", "to": "montreal" }]
+    { "id": "lausanne", "label": "Lausanne", "lat": 46.52, "lng": 6.63, "kind": "ville", "labelSide": "bottom" },
+    { "id": "meta", "label": "Serveur Meta (Europe)", "lat": 50.0, "lng": 4.0, "kind": "serveur", "labelSide": "top" },
+    { "id": "atterrissement-europe", "label": "Saint-Hilaire-de-Riez", "lat": 46.72, "lng": -1.95, "kind": "atterrissement", "labelSide": "left" },
+    { "id": "atterrissement-amerique", "label": "Virginia Beach", "lat": 36.85, "lng": -75.98, "kind": "atterrissement", "labelSide": "bottom" },
+    { "id": "montreal", "label": "Montréal", "lat": 45.5, "lng": -73.57, "kind": "ville", "labelSide": "top" }
+  ]
 }
