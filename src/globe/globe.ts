@@ -1,4 +1,6 @@
 import Globe from 'globe.gl';
+import { arcSamples } from './arc';
+import { startPackets } from './packets';
 import { arcs, places, type Place } from './places';
 import { countriesData, globeStyle } from './style';
 
@@ -28,14 +30,14 @@ export function createGlobe(container: HTMLElement) {
       Object.assign(el.style, s.labelStyle);
       return el;
     })
-    // Arcs animés entre les lieux
-    .arcsData(arcs)
-    .arcColor(() => [...s.arcColor])
-    .arcStroke(s.arcStroke)
-    .arcDashLength(s.arcDashLength)
-    .arcDashGap(s.arcDashGap)
-    .arcDashAnimateTime(s.arcDashAnimateTime)
-    .arcAltitudeAutoScale(0.4);
+    // Trace fine du trajet (les points mobiles sont dans packets.ts)
+    .pathsData(arcs.map((arc) => arcSamples(arc, s.arcHeight).map((p) => [p.lat, p.lng, p.alt])))
+    .pathPointLat((p) => (p as number[])[0])
+    .pathPointLng((p) => (p as number[])[1])
+    .pathPointAlt((p) => (p as number[])[2])
+    .pathColor(() => s.trackColor)
+    .pathStroke(s.trackStroke)
+    .pathTransitionDuration(0);
 
   // Sphère unie, sans texture
   const material = globe.globeMaterial() as unknown as {
@@ -48,6 +50,8 @@ export function createGlobe(container: HTMLElement) {
   const controls = globe.controls();
   controls.autoRotate = true;
   controls.autoRotateSpeed = s.autoRotateSpeed;
+
+  startPackets(globe, arcs);
 
   return globe;
 }

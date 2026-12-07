@@ -31,12 +31,16 @@ export const globeStyle = {
     marginTop: '-30px', // au-dessus du point
   },
 
-  // Arc animé
-  arcColor: ['#ffb02e', '#ff5a36'], // départ → arrivée
-  arcStroke: 1.0,
-  arcDashLength: 0.02,
-  arcDashGap: 0.02,
-  arcDashAnimateTime: 2500, // ms
+  // Trajet : trace fine + points mobiles
+  arcHeight: 0.25, // altitude maximale, en fraction de la distance angulaire
+  trackColor: 'rgba(255, 176, 46, 0.55)',
+  trackStroke: 0.35,
+  packets: {
+    count: 24, // symbole : ce n'est PAS le nombre réel de paquets (environ 150 dans le scénario)
+    radius: 0.9, // en unités de scène (le globe fait 100 de rayon)
+    color: '#ffc233',
+    secondsPerTrip: 4,
+  },
 } as const;
 
 export const countriesData = countries.features;

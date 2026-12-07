@@ -37,3 +37,8 @@ Données du globe : voir [`docs/sources-donnees.md`](docs/sources-donnees.md).
 Lieux marqués et arcs du globe : [`content/places.json`](content/places.json) (noms, coordonnées, arcs).
 Ce fichier est intégré au build : après une modification, `npm run dev` se met à jour tout seul,
 et `npm run build` régénère `dist/`. L'apparence (couleurs, tailles) est dans `src/globe/style.ts`.
+
+Le trajet entre deux lieux est une trace fine (`src/globe/arc.ts` pour la géométrie) sur laquelle glissent
+de petites sphères (`src/globe/packets.ts`) : un symbole des paquets, pas leur nombre réel.
+Leur nombre, leur taille et leur vitesse se règlent dans `style.ts` (bloc `packets`).
+Dépendances : `globe.gl` et `three` (déjà utilisé par globe.gl, déclaré pour dessiner les sphères).
