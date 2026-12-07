@@ -19,6 +19,9 @@
 .panel p { margin: 0 0 10px; }
 .panel ol { margin: 0 0 10px; padding-left: 22px; }
 .panel li { margin-bottom: 4px; }
+/* Pendant que la caméra suit le trajet : le segment montré ressort, les autres s'estompent */
+.panel ol.following li { color: #c9d1dc; }
+.panel ol.following li.current { color: #fff; font-weight: 700; }
 .panel .fact { border-left: 4px solid #3dd5f3; padding-left: 12px; }
 .panel .small { font-size: 15px; color: #c9d1dc; }
 .panel dl { margin: 0 0 10px; font-size: 16px; }

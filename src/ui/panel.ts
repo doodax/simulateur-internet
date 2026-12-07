@@ -14,8 +14,10 @@ export interface PanelContent {
 
 export interface Panel {
   show(content: PanelContent, position: { index: number; total: number }): void;
-  // Liste des étapes du trajet déjà révélées
-  setRevealed(labels: string[]): void;
+  // Liste des étapes du trajet déjà révélées ; `current` met en évidence celle que montre la caméra
+  setRevealed(labels: string[], current?: number): void;
+  // Largeur (px) que le panneau masque sur la gauche de l'écran ; 0 s'il est en bas (petits écrans)
+  coverLeft(): number;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
@@ -72,8 +74,15 @@ export function createPanel(handlers: { onNext(): void; onPrevious(): void }): P
       next.disabled = index === total - 1;
       counter.textContent = `${index + 1} / ${total}`;
     },
-    setRevealed(labels) {
-      revealed.replaceChildren(...labels.map((label) => el('li', label)));
+    setRevealed(labels, current) {
+      revealed.replaceChildren(
+        ...labels.map((label, k) => el('li', label, k === current ? 'current' : undefined)),
+      );
+      revealed.classList.toggle('following', current !== undefined);
+    },
+    coverLeft() {
+      const box = root.getBoundingClientRect();
+      return box.right < window.innerWidth / 2 ? box.right : 0;
     },
   };
 }

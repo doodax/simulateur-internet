@@ -27,6 +27,14 @@ export const globeStyle = {
     reality: { lat: 45, lng: -30, altitude: 2.0 }, // vue de dessus : on voit tout le trajet
   } as Record<string, View>,
 
+  // Caméra qui suit le vrai trajet segment par segment :
+  // altitude = minAltitude + longueur du segment (en degrés) × altitudePerDeg
+  follow: {
+    minAltitude: 0.5, // segments courts (Lausanne → serveur Meta) : vue rapprochée, marqueurs pas trop gros
+    altitudePerDeg: 0.02, // le câble transatlantique (~55°) donne une vue large
+    maxShiftDeg: 10, // décalage max. (degrés) pour dégager le sujet du panneau de gauche
+  },
+
   // Marqueurs de lieux
   placeColors: { ville: '#ff5a36', serveur: '#a78bfa', atterrissement: '#2dd4bf' },
   pointRadius: 0.9,

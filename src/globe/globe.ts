@@ -1,6 +1,7 @@
 import Globe from 'globe.gl';
+import { viewForArc } from './camera';
 import { createFlows, type FlowController, type FlowSpec } from './flows';
-import { places, route, satellite, type Place } from './places';
+import { places, route, satellite, type ArcLink, type Place } from './places';
 import { countriesData, globeStyle, type View } from './style';
 
 export interface GlobeScene {
@@ -9,6 +10,8 @@ export interface GlobeScene {
   setPlaces(ids: string[]): void;
   // Déplace la caméra vers une vue, en ms millisecondes
   flyTo(view: View, ms: number): void;
+  // Cadre un arc en entier ; leftCoverPx = largeur masquée à gauche par un panneau
+  flyToArc(arc: ArcLink, ms: number, leftCoverPx: number): void;
 }
 
 // Décalage de l'étiquette par rapport au point, selon le côté choisi dans content/places.json.
@@ -88,6 +91,15 @@ export function createGlobe(container: HTMLElement): GlobeScene {
       globe.pointsData(visible).htmlElementsData(visible);
     },
     flyTo(view, ms) {
+      globe.pointOfView(view, ms);
+    },
+    flyToArc(arc, ms, leftCoverPx) {
+      const camera = globe.camera() as unknown as { fov: number };
+      const view = viewForArc(arc, {
+        height: container.clientHeight,
+        fovDeg: camera.fov,
+        shiftPx: leftCoverPx / 2, // centre de la zone restée libre
+      });
       globe.pointOfView(view, ms);
     },
   };
