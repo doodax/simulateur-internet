@@ -38,6 +38,9 @@ Fichiers : `content/places.json` (lieux) et `content/route.json` (segments).
   un câble de Google pour une photo WhatsApp, et une arrivée en Virginie loin de Montréal, étaient peu cohérents.
   La longueur n'est pas affichée (la source donne 6 783 km, mais ses tronçons additionnés font 6 792 km).
   La branche vers Bude (Royaume-Uni) n'est pas dessinée.
+- **Tracé du câble : indicatif.** Le segment « cable-transatlantique » de `content/route.json` passe par des points de passage (champ `via`)
+  choisis en pleine mer pour éviter les terres (golfe de Gascogne, Atlantique Nord, sud de Terre-Neuve et de la Nouvelle-Écosse, nord de Cape Cod).
+  Ce ne sont pas les coordonnées du câble réel, qui ne sont pas utilisées (voir « Licence »). Seuls les deux points d'atterrissement sont sourcés.
 - **Choix plausible :** on ne peut pas savoir quel câble un paquet emprunte ; le trajet réel varie d'un envoi à l'autre.
   Les segments terrestres (Lausanne → serveur Meta → Le Porge, Lynn → Montréal) sont des arcs simplifiés,
   pas des itinéraires réels. Le tracé en mer est aussi un arc simplifié.

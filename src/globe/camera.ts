@@ -1,21 +1,11 @@
 // Cadrage automatique de la caméra sur un segment du trajet.
+import { arcAngle, arcPoint, DEG } from './arc';
 import type { ArcLink } from './places';
 import { globeStyle, type View } from './style';
 
-const RAD = Math.PI / 180;
-
-function toVector(lat: number, lng: number): [number, number, number] {
-  const φ = lat * RAD;
-  const λ = lng * RAD;
-  return [Math.cos(φ) * Math.cos(λ), Math.cos(φ) * Math.sin(λ), Math.sin(φ)];
-}
-
-// Distance angulaire (en degrés) entre les deux extrémités d'un arc.
+// Longueur angulaire (en degrés) du trajet, points de passage compris.
 export function arcDegrees(arc: ArcLink): number {
-  const a = toVector(arc.startLat, arc.startLng);
-  const b = toVector(arc.endLat, arc.endLng);
-  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  return Math.acos(Math.min(1, Math.max(-1, dot))) / RAD;
+  return arcAngle(arc) / DEG;
 }
 
 export interface Viewport {
@@ -24,23 +14,19 @@ export interface Viewport {
   shiftPx: number; // décalage voulu du sujet vers la droite (pour qu'un panneau à gauche ne le masque pas)
 }
 
-// Vue centrée sur le milieu (grand cercle) de l'arc, assez haute pour le voir en entier.
+// Vue centrée sur le milieu du trajet, assez haute pour le voir en entier.
 export function viewForArc(arc: ArcLink, viewport: Viewport): View {
-  const a = toVector(arc.startLat, arc.startLng);
-  const b = toVector(arc.endLat, arc.endLng);
-  const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  const lat = Math.atan2(m[2], Math.hypot(m[0], m[1])) / RAD;
-  const lng = Math.atan2(m[1], m[0]) / RAD;
+  const { lat, lng } = arcPoint(arc, 0.5, 0);
   const { minAltitude, altitudePerDeg, maxShiftDeg } = globeStyle.follow;
   const altitude = minAltitude + arcDegrees(arc) * altitudePerDeg;
 
   // Pour faire apparaître le sujet plus à droite, la caméra regarde un peu plus à l'ouest.
   // Approximation « surface plane » : suffisante près du centre de l'écran.
   // Plafonné : sur une vue large, trop tourner le globe écraserait une extrémité contre le bord.
-  const halfHeightRad = altitude * Math.tan((viewport.fovDeg / 2) * RAD);
+  const halfHeightRad = altitude * Math.tan((viewport.fovDeg / 2) * DEG);
   const shiftDeg = Math.min(
     maxShiftDeg,
-    ((viewport.shiftPx / (viewport.height / 2)) * halfHeightRad) / RAD,
+    ((viewport.shiftPx / (viewport.height / 2)) * halfHeightRad) / DEG,
   );
-  return { lat, lng: lng - shiftDeg / Math.cos(lat * RAD), altitude };
+  return { lat, lng: lng - shiftDeg / Math.cos(lat * DEG), altitude };
 }

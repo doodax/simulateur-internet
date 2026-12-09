@@ -21,6 +21,7 @@ export interface ArcLink {
   startLng: number;
   endLat: number;
   endLng: number;
+  via?: [number, number][]; // points de passage [lat, lng] : le trajet suit des grands cercles entre eux
 }
 
 export interface Segment {
@@ -35,14 +36,14 @@ export interface Segment {
 export const places = placesData.places as Place[];
 
 // Résout deux ids en coordonnées ; signale clairement un id inconnu.
-function link(from: string, to: string): ArcLink | null {
+function link(from: string, to: string, via?: [number, number][]): ArcLink | null {
   const a = places.find((p) => p.id === from);
   const b = places.find((p) => p.id === to);
   if (!a || !b) {
     console.error(`content/route.json : « ${from} → ${to} » ignoré, lieu inconnu.`);
     return null;
   }
-  return { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng };
+  return { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, ...(via ? { via } : {}) };
 }
 
 export { SATELLITE_ID };
@@ -53,6 +54,6 @@ export const satellite = satelliteArc ? { id: SATELLITE_ID, arc: satelliteArc } 
 
 // Vrai trajet, dans l'ordre
 export const route: Segment[] = routeData.segments.flatMap((seg) => {
-  const arc = link(seg.from, seg.to);
+  const arc = link(seg.from, seg.to, 'via' in seg ? (seg.via as [number, number][]) : undefined);
   return arc ? [{ ...seg, kind: seg.kind as SegmentKind, arc }] : [];
 });

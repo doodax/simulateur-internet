@@ -95,6 +95,7 @@ export function createGlobe(container: HTMLElement): GlobeScene {
       arc: seg.arc,
       height: s.flow.heights[seg.kind],
       color: s.flow.colors[seg.kind],
+      ...s.flow.lineStyles[seg.kind],
     });
   }
 

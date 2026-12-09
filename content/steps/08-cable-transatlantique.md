@@ -4,7 +4,7 @@ titre: "Le câble transatlantique"
 niveau: 1
 vue: globe
 scene: globe
-camera: { lat: 46, lng: -52, altitude: 1.6 }   # tout le câble, décalé pour ne pas passer sous le panneau
+camera: { lat: 44, lng: -40, altitude: 1.5 }   # tout le câble, décalé pour ne pas passer sous le panneau
 trajet:
   visibles: [lausanne-meta, meta-atterrissement-europe, cable-transatlantique, atterrissement-amerique-montreal]
   evidence: [cable-transatlantique]

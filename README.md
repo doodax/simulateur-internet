@@ -68,7 +68,7 @@ Points qui attendent une relecture : [`docs/a-relire.md`](docs/a-relire.md).
 |---|---|
 | `content/steps/*.md` | Une fiche par étape du récit (ou par partie d'étape : l'étape 0 en a trois) |
 | `content/places.json` | Lieux : nom, coordonnées, type, côté de l'étiquette |
-| `content/route.json` | Arc « satellite » et segments du vrai trajet, dans l'ordre |
+| `content/route.json` | Arc « satellite » et segments du vrai trajet, dans l'ordre (champ facultatif `via` : points de passage `[lat, lng]`, pour un tracé qui évite les terres) |
 | `content/glossary.json` | Vocabulaire : terme et définition, cités par les fiches |
 | `content/ui.json` | Libellés de l'interface (boutons, rubriques, « Vue à venir ») |
 
@@ -148,7 +148,7 @@ Un titre `###` suivi d'une liste `- …` forme un encadré ; une ligne qui comme
 - `src/globe/style.ts` : toute l'apparence (couleurs, tailles en pixels, altitudes, vue de départ,
   cadrage de la caméra qui suit le trajet, vitesse du paquet). Les cibles de caméra des étapes sont dans les fiches.
 - `src/globe/globe.ts` : création du globe et des marqueurs de lieux (pastilles HTML plates, taille fixe à l'écran).
-- `src/globe/arc.ts` : géométrie d'un trajet (grand cercle + altitude).
+- `src/globe/arc.ts` : géométrie d'un trajet (grands cercles entre les points de passage + altitude ; nulle pour les segments réels).
 - `src/globe/flows.ts` : ligne fine de chaque trajet et « paquet » qui la parcourt en boucle,
   qui apparaissent ou se dissolvent. Épaisseur et taille constantes à l'écran, quel que soit le zoom.
   Le paquet est un symbole, pas le nombre réel de paquets.

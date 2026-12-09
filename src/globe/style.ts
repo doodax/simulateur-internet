@@ -52,7 +52,15 @@ export const globeStyle = {
   flow: {
     outline: '#05080f', // liseré sombre : contraste sur les terres comme sur les océans
     colors: { satellite: '#e5e7eb', terrestre: '#ffc233', cable: '#3dd5f3' },
-    heights: { satellite: 1.0, terrestre: 0.3, cable: 0.05 }, // fraction de la distance angulaire
+    // Hauteur d'arc (fraction de la longueur du trajet) : seul l'arc « satellite » de l'étape 0 quitte le sol,
+    // le contraste air / sol fait partie du message. Les segments réels restent à la surface.
+    heights: { satellite: 1.0, terrestre: 0, cable: 0 },
+    // Trois familles seulement à ce niveau de zoom : aérien (gris), terrestre (jaune), sous-marin (cyan).
+    // Le câble : trait plus épais, translucide, sans liseré (pas de halo), comme posé au fond de la mer.
+    lineStyles: {
+      terrestre: {},
+      cable: { lineWidth: 5, outline: false, maxOpacity: 0.65 },
+    },
     baseAltitude: 0.007, // juste au-dessus des polygones des pays (landAltitude), sans scintillement
     lineWidth: 3, // px
     outlineWidth: 6, // px, liseré sous la ligne

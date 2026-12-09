@@ -26,6 +26,9 @@ export interface FlowSpec {
   arc: ArcLink;
   height: number;
   color: string;
+  lineWidth?: number; // px ; par défaut globeStyle.flow.lineWidth
+  outline?: boolean; // liseré sombre sous la ligne (par défaut oui)
+  maxOpacity?: number; // opacité de la ligne quand le trajet est pleinement visible (par défaut 1)
 }
 
 export interface FlowController {
@@ -36,6 +39,7 @@ export interface FlowController {
 interface Flow {
   group: Group;
   lineMaterials: LineMaterial[];
+  lineOpacity: number; // plafond d'opacité de la ligne (le paquet reste opaque)
   packet: Points;
   packetMaterial: PointsMaterial;
   periodMs: number;
@@ -98,13 +102,19 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
     }
     const geometry = new LineGeometry();
     geometry.setPositions(positions);
-    const outlineMaterial = lineMaterial(s.outline, s.outlineWidth);
-    const fillMaterial = lineMaterial(spec.color, s.lineWidth);
-    const outlineLine = new Line2(geometry, outlineMaterial);
+    const fillMaterial = lineMaterial(spec.color, spec.lineWidth ?? s.lineWidth);
     const fillLine = new Line2(geometry, fillMaterial);
-    outlineLine.renderOrder = 1;
     fillLine.renderOrder = 2;
-    outlineLine.raycast = fillLine.raycast = noRaycast;
+    fillLine.raycast = noRaycast;
+    const lineMaterials = [fillMaterial];
+    if (spec.outline !== false) {
+      const outlineMaterial = lineMaterial(s.outline, s.outlineWidth);
+      const outlineLine = new Line2(geometry, outlineMaterial);
+      outlineLine.renderOrder = 1;
+      outlineLine.raycast = noRaycast;
+      group.add(outlineLine);
+      lineMaterials.push(outlineMaterial);
+    }
 
     // Paquet : un seul point de taille fixe en px (sizeAttenuation = false)
     const packetGeometry = new BufferGeometry();
@@ -123,13 +133,14 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
     packet.frustumCulled = false; // la position change à chaque image
     packet.raycast = noRaycast;
 
-    group.add(outlineLine, fillLine, packet);
+    group.add(fillLine, packet);
     root.add(group);
 
     const degrees = arcAngle(spec.arc) / DEG;
     flows.set(spec.id, {
       group,
-      lineMaterials: [outlineMaterial, fillMaterial],
+      lineMaterials,
+      lineOpacity: spec.maxOpacity ?? 1,
       packet,
       packetMaterial,
       periodMs: Math.max(s.minTravelMs, (degrees / s.speedDegPerSec) * 1000),
@@ -159,7 +170,7 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
       f.group.visible = f.opacity > 0.002;
       if (!f.group.visible) continue;
 
-      for (const m of f.lineMaterials) m.opacity = f.opacity;
+      for (const m of f.lineMaterials) m.opacity = f.opacity * f.lineOpacity;
       f.packetMaterial.opacity = f.opacity;
       // « Réduire les animations » : le paquet reste immobile, au milieu du segment (lu à chaque image : réglage en direct)
       const t = moinsDAnimations() ? 0.5 : ((now - start) / f.periodMs) % 1;
