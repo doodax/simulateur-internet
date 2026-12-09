@@ -23,7 +23,7 @@ Prérequis : Node.js LTS, Git.
 Commandes (à lancer à la racine du projet, dans PowerShell) :
 
 ```powershell
-npm install        # installer les dépendances (une seule fois)
+npm install        # installer les dépendances (au premier lancement, puis après chaque modification de package.json)
 npm run dev        # lancer en local : http://localhost:5173, rechargement automatique
 npm run build      # vérifier les types et construire la version statique dans dist/
 npm run preview    # prévisualiser dist/ : http://localhost:4173
