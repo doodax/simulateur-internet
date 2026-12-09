@@ -34,7 +34,8 @@ npm run verifier   # construire dist/, puis dérouler le récit 0 → 10 → 0 d
 avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge (installé sur Windows)
 sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
 vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes, paquets, ondes, photo),
-refait le parcours avec « réduire les animations » et à d'autres tailles d'écran (1024 × 768, 860 × 700),
+contrôle le cadrage des scènes « lieu » (1600 × 900, 1024 × 768, 1920 × 1080), refait le parcours avec « réduire les animations »
+(globe compris, y compris quand le réglage change en cours de route) et à d'autres tailles d'écran (1024 × 768, 860 × 700),
 teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
 On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
 
@@ -127,6 +128,8 @@ et une étiquette pour un objet qui n'est pas dans `objets`.
 
 Si Windows demande moins d'animations (Paramètres > Accessibilité > Effets visuels > Effets d'animation),
 les ondes ne pulsent plus, la photo apparaît sans effet et les paquets sont dessinés immobiles le long du trajet.
+Sur le globe, le paquet de chaque segment reste immobile au milieu du segment. Le réglage est relu en direct :
+le changer pendant une présentation suffit, sans recharger la page.
 
 Le texte accepte aussi deux mises en forme, pour le panneau :
 
@@ -160,8 +163,10 @@ Un titre `###` suivi d'une liste `- …` forme un encadré ; une ligne qui comme
 - `src/scenes/lieu/` : scène « lieu » (café, hôtel), illustration SVG en aplat d'après
   `docs/maquettes/cafe-illustration.html`. `style.ts` : couleurs (palette du globe) et tailles ;
   `dessin.ts` : décor, variantes, objets et point d'accroche de chaque étiquette ;
-  `index.ts` : cadrage (partie utile du dessin agrandie et centrée à droite du panneau), étiquettes de la fiche,
+  `index.ts` : cadrage (les objets de l'étape, le décor qui identifie le lieu — machine à café, lit — et les étiquettes
+  sont agrandis, jusqu'à `echelleMax`, et centrés à droite du panneau ; le reste du décor peut être coupé), étiquettes de la fiche,
   pastille « Photo × N », paquets animés ou immobiles ; `lieu.css` : ondes et apparition de la photo.
+- `src/ui/mouvement.ts` : lecture du réglage « réduire les animations », partagée par le globe et la scène « lieu ».
 - `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites (aujourd'hui `paquet`).
 - `src/scenes/index.ts` : registre des scènes. Pour brancher une nouvelle scène (`paquet`),
   écrire le fichier puis l'ajouter à `implementations` : ni le moteur ni les fiches ne changent.

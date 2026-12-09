@@ -1,33 +1,64 @@
 // Dessin SVG de la scène « lieu », en aplat. Repère : 880 × 720 (comme la maquette
 // docs/maquettes/cafe-illustration.html). Le mur et le sol débordent du repère pour remplir
-// tout l'écran quelle que soit sa forme ; CADRE délimite la partie utile, que la scène agrandit
-// pour remplir la place à droite du panneau.
+// tout l'écran quelle que soit sa forme. La scène calcule le cadrage (index.ts) d'après les zones des
+// objets de l'étape, du décor qui identifie le lieu (machine à café, lit) et des étiquettes.
 // Aucun texte ici : les étiquettes viennent de la fiche et sont posées en HTML (voir index.ts).
 // Animations (ondes, vignette de la photo) : classes CSS de lieu.css, coupées si l'utilisateur
-// demande moins d'animations (prefers-reduced-motion).
+// demande moins d'animations (prefers-reduced-motion, voir ui/mouvement.ts).
 import { lieuStyle as s } from './style';
 
 export type Lieu = 'cafe' | 'hotel';
 export type Paquets = 'envoi' | 'reception' | undefined;
 
-// Partie utile du dessin (étiquettes comprises), dans le repère 880 × 720
+// Cadre initial du dessin dans le repère 880 × 720 (la scène le remplace dès l'affichage)
 export const CADRE = { x: 0, y: 112, largeur: 880, hauteur: 520 };
 
-// Point d'accroche de chaque étiquette (repère du dessin) et décalage de l'étiquette par rapport à ce point
+// Point d'accroche de chaque étiquette (repère du dessin) et position de l'étiquette par rapport à ce point :
+// ax, ay en fractions de la taille de l'étiquette (-1 : à gauche / au-dessus ; -0,5 : centrée ; 0 : à droite / en dessous)
 export interface Ancre {
   x: number;
   y: number;
-  decalage: string; // transform CSS appliqué à l'étiquette, ex. translate(-100%, -50%) : à gauche du point
+  ax: number;
+  ay: number;
 }
+// Transform CSS correspondant, ex. translate(-100%, -50%)
+export const decalage = (a: Ancre) => `translate(${a.ax * 100}%, ${a.ay * 100}%)`;
 export const ANCRES: Record<string, Ancre> = {
-  telephone: { x: 222, y: 446, decalage: 'translate(-100%, -50%)' },
-  borne: { x: 414, y: 183, decalage: 'translate(0, -50%)' },
-  routeur: { x: 140, y: 146, decalage: 'translate(-50%, -100%)' },
-  fibre: { x: 16, y: 204, decalage: 'translate(0, 0)' },
-  curieux: { x: 480, y: 372, decalage: 'translate(-50%, -100%)' },
+  telephone: { x: 222, y: 446, ax: -1, ay: -0.5 },
+  borne: { x: 414, y: 183, ax: 0, ay: -0.5 },
+  routeur: { x: 140, y: 146, ax: -0.5, ay: -1 },
+  fibre: { x: 16, y: 204, ax: 0, ay: 0 },
+  curieux: { x: 480, y: 372, ax: -0.5, ay: -1 },
 };
 // Pastille « Photo × N », au-dessus du téléphone
-export const ANCRE_PHOTO: Ancre = { x: 251, y: 404, decalage: 'translate(-50%, -100%)' };
+export const ANCRE_PHOTO: Ancre = { x: 251, y: 404, ax: -0.5, ay: -1 };
+
+// Zone occupée par chaque objet (ondes, halo et ordinateur compris), dans le repère du dessin : sert au cadrage.
+// Les tables et le reste du décor n'y sont pas : ils peuvent être coupés ou passer derrière le panneau.
+export interface Zone {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+const ZONES: Record<string, Zone> = {
+  routeur: { x0: 90, y0: 154, x1: 190, y1: 198 },
+  borne: { x0: 275, y0: 172, x1: 455, y1: 298 }, // borne et ondes
+  telephone: { x0: 217, y0: 410, x1: 285, y1: 478 }, // téléphone et halo
+  curieux: { x0: 400, y0: 378, x1: 572, y1: 484 }, // ordinateur et ondes captées
+  fibre: { x0: 16, y0: 204, x1: 16, y1: 204 }, // la fibre sort du cadre : seule son étiquette compte
+};
+// Décor qui identifie le lieu : il compte dans le cadrage comme un objet (balisé data-cle dans le dessin)
+const DECOR_CLE: Record<Lieu, Zone> = {
+  cafe: { x0: 760, y0: 380, x1: 834, y1: 448 }, // machine à café
+  hotel: { x0: 560, y0: 420, x1: 856, y1: 602 }, // lit et tête de lit
+};
+// Ligne de sol : le cadrage la garde toujours en bas, les objets « posent » dessus
+export const SOL_Y = 604;
+
+export function zonesDe(objets: string[], lieu: Lieu): Zone[] {
+  return [...objets.flatMap((o) => (ZONES[o] ? [ZONES[o]] : [])), DECOR_CLE[lieu]];
+}
 
 // Trajet des paquets, du haut du téléphone à la borne (courbe de Bézier cubique)
 const P = [[251, 416], [262, 356], [302, 288], [352, 222]] as const;
@@ -58,9 +89,11 @@ const variantes: Record<Lieu, string> = {
     ${fenetre(s.ciel, `<path d="M622 350v-50h34v-24h40v74M730 350v-40h44v-20h34v60" fill="${s.immeubles}"/>`)}
     <rect x="600" y="460" width="260" height="140" fill="${s.meuble}"/>
     <rect x="590" y="448" width="280" height="14" rx="4" fill="${s.meubleOmbre}"/>
-    <rect x="760" y="380" width="74" height="68" rx="8" fill="${s.machine}"/>
-    <rect x="774" y="396" width="46" height="16" rx="3" fill="${s.meuble}"/>
-    <rect x="786" y="424" width="22" height="24" rx="3" fill="${s.meubleOmbre}"/>
+    <g data-cle>
+      <rect x="760" y="380" width="74" height="68" rx="8" fill="${s.machine}"/>
+      <rect x="774" y="396" width="46" height="16" rx="3" fill="${s.meuble}"/>
+      <rect x="786" y="424" width="22" height="24" rx="3" fill="${s.meubleOmbre}"/>
+    </g>
     <rect x="306" y="446" width="28" height="24" rx="4" fill="${s.meuble}"/>
     <path d="M334 452h6a6 6 0 0 1 0 12h-6" stroke="${s.meuble}" stroke-width="4" fill="none"/>`,
 
@@ -75,12 +108,14 @@ const variantes: Record<Lieu, string> = {
         <rect x="730" y="310" width="6" height="8"/><rect x="760" y="276" width="6" height="8"/>
         <rect x="792" y="318" width="6" height="8"/>
       </g>`)}
-    <rect x="826" y="420" width="30" height="180" rx="6" fill="${s.meubleOmbre}"/>
-    <rect x="566" y="528" width="270" height="38" rx="4" fill="${s.meubleOmbre}"/>
-    <rect x="578" y="566" width="14" height="34" fill="${s.meubleOmbre}"/>
-    <rect x="560" y="496" width="270" height="36" rx="10" fill="${s.meuble}"/>
-    <rect x="560" y="492" width="196" height="44" rx="10" fill="${s.couverture}"/>
-    <rect x="764" y="474" width="58" height="24" rx="10" fill="${s.meuble}"/>`,
+    <g data-cle>
+      <rect x="826" y="420" width="30" height="180" rx="6" fill="${s.meubleOmbre}"/>
+      <rect x="566" y="528" width="270" height="38" rx="4" fill="${s.meubleOmbre}"/>
+      <rect x="578" y="566" width="14" height="34" fill="${s.meubleOmbre}"/>
+      <rect x="560" y="496" width="270" height="36" rx="10" fill="${s.meuble}"/>
+      <rect x="560" y="492" width="196" height="44" rx="10" fill="${s.couverture}"/>
+      <rect x="764" y="474" width="58" height="24" rx="10" fill="${s.meuble}"/>
+    </g>`,
 };
 
 const objetsSvg: Record<string, string> = {

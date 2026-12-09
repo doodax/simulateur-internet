@@ -16,6 +16,7 @@ import {
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { moinsDAnimations } from '../ui/mouvement';
 import { arcAngle, arcPoint, DEG } from './arc';
 import type { ArcLink } from './places';
 import { globeStyle } from './style';
@@ -160,7 +161,8 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
 
       for (const m of f.lineMaterials) m.opacity = f.opacity;
       f.packetMaterial.opacity = f.opacity;
-      const t = ((now - start) / f.periodMs) % 1;
+      // « Réduire les animations » : le paquet reste immobile, au milieu du segment (lu à chaque image : réglage en direct)
+      const t = moinsDAnimations() ? 0.5 : ((now - start) / f.periodMs) % 1;
       const p = arcPoint(f.spec.arc, t, f.spec.height, s.baseAltitude);
       const c = globe.getCoords(p.lat, p.lng, p.alt);
       const attr = f.packet.geometry.getAttribute('position') as Float32BufferAttribute;

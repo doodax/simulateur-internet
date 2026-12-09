@@ -33,6 +33,7 @@ export const lieuStyle = {
   ondeDecalageS: 0.35, // décalage entre deux ondes successives : la pulsation part de la borne
 
   marge: 24, // px laissés libres autour du dessin
+  echelleMax: 1.6, // les objets ne grossissent pas au-delà (grands écrans), pour rester proportionnés
   partMinimale: 0.35, // part minimale de la largeur et de la hauteur de l'écran gardée pour le dessin
 
   // Étiquettes HTML posées sur le dessin ; la taille suit l'échelle du dessin, dans ces limites (px)

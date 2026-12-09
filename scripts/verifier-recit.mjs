@@ -6,6 +6,8 @@
 //   - vérifie qu'Espace et Entrée sur un bouton qui a le focus n'avancent que d'une étape ;
 //   - vérifie la lecture automatique et la pause ;
 //   - avec le réglage « réduire les animations » : scènes « lieu » sans animation continue ;
+//   - cadrage de la scène « lieu » (objets, décor clé, étiquettes) en 1600×900, 1024×768 et 1920×1080 ;
+//   - « réduire les animations » aussi sur le globe, et changement du réglage en direct ;
 //   - refait le parcours en 1024 × 768 et 860 × 700 (panneau en bas) ;
 //   - relève toute erreur de la console.
 // Usage : npm run verifier            (construit dist/ puis vérifie)
@@ -201,7 +203,79 @@ check(calmeProblems.length === 0, 'réduire les animations : ondes et paquets im
 for (const p of calmeProblems) console.log(`  ${p}`);
 await calme.close();
 
-// 5. Autres tailles d'écran (projecteur 1024 × 768, écran étroit avec le panneau en bas) :
+// 5. Cadrage de la scène « lieu » : objets, décor qui identifie le lieu (machine à café, lit) et étiquettes
+//    entièrement visibles, à droite du panneau, à trois tailles d'écran
+const cadrageProblems = [];
+for (const [width, height] of [[1600, 900], [1024, 768], [1920, 1080]]) {
+  const p = await browser.newPage({ viewport: { width, height } });
+  p.on('console', (m) => m.type() === 'error' && consoleErrors.push(`${width}×${height} : ${m.text()}`));
+  p.on('pageerror', (e) => consoleErrors.push(`${width}×${height} : ${e.message}`));
+  await p.goto(pathToFileURL(page_).href);
+  await p.waitForSelector('.panel .counter');
+  let position = 0;
+  for (const [i, step] of steps.entries()) {
+    if (step.scene !== 'lieu') continue;
+    for (; position < i; position++) await p.keyboard.press('ArrowRight');
+    await sleep(2800); // laisse finir l'apparition de la pastille
+    const m = await p.evaluate(() => {
+      const rect = (el) => { const b = el.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; };
+      return {
+        panneau: rect(document.querySelector('.panel')),
+        elements: [...document.querySelectorAll('.lieu-label, .lieu-badge, .scene-lieu [data-cle]')].map(rect),
+      };
+    });
+    const where = `${width}×${height} ${step.fichier}`;
+    if (!m.elements.length) { cadrageProblems.push(`${where} : rien à mesurer`); continue; }
+    const dehors = m.elements.filter((e) => e.x0 < -1 || e.y0 < -1 || e.x1 > width + 1 || e.y1 > height + 1);
+    if (dehors.length) cadrageProblems.push(`${where} : ${dehors.length} élément(s) hors de l'écran`);
+    const sousPanneau = m.elements.filter((e) => e.x0 < m.panneau.x1 - 1 && e.y1 > m.panneau.y0 + 1);
+    if (sousPanneau.length) cadrageProblems.push(`${where} : ${sousPanneau.length} élément(s) sous le panneau`);
+    const haut = Math.min(...m.elements.map((e) => e.y0));
+    const bas = Math.max(...m.elements.map((e) => e.y1));
+    console.log(`  ${where} : objets de y=${Math.round(haut)} à ${Math.round(bas)} sur ${height} px (${Math.round(((bas - haut) / height) * 100)} % de la hauteur)`);
+    if (captures) await p.screenshot({ path: join(captures, `cadrage-${width}x${height}-${step.fichier.replace(/\.md$/, '')}.png`) });
+  }
+  await p.close();
+}
+check(cadrageProblems.length === 0, 'cadrage : objets, décor clé et étiquettes visibles, à droite du panneau (1600×900, 1024×768, 1920×1080)');
+for (const m of cadrageProblems) console.log(`  ${m}`);
+
+// 6. « Réduire les animations » sur le globe : le paquet reste immobile ; sans ce réglage, il bouge.
+//    Puis changement du réglage en direct sur une scène « lieu ».
+const indexCable = steps.findIndex((st) => st.fichier.startsWith('08'));
+const indexWifi = steps.findIndex((st) => st.fichier.startsWith('04'));
+async function globeImmobile(reducedMotion) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion });
+  await p.goto(pathToFileURL(page_).href);
+  await p.waitForSelector('.panel .counter');
+  for (let i = 0; i < indexCable; i++) await p.keyboard.press('ArrowRight');
+  await sleep(6000); // fin du vol de caméra
+  const a = await p.screenshot();
+  await sleep(1200);
+  const b = await p.screenshot();
+  await p.close();
+  return a.equals(b);
+}
+check(await globeImmobile('reduce'), 'réduire les animations : le paquet du globe (étape 8) reste immobile');
+check(!(await globeImmobile('no-preference')), 'sans ce réglage : le paquet du globe (étape 8) se déplace');
+
+const direct = await browser.newPage({ viewport: { width: 1600, height: 900 }, reducedMotion: 'no-preference' });
+await direct.goto(pathToFileURL(page_).href);
+await direct.waitForSelector('.panel .counter');
+for (let i = 0; i < indexWifi; i++) await direct.keyboard.press('ArrowRight');
+await sleep(800);
+const animes = () => direct.evaluate(() => document.querySelectorAll('.scene-lieu animateMotion').length);
+const avant = await animes();
+await direct.emulateMedia({ reducedMotion: 'reduce' });
+await sleep(400);
+const pendant = await animes();
+await direct.emulateMedia({ reducedMotion: 'no-preference' });
+await sleep(400);
+const apres = await animes();
+check(avant > 0 && pendant === 0 && apres > 0, `réglage changé en direct (étape 4) : paquets animés ${avant} → ${pendant} → ${apres}`);
+await direct.close();
+
+// 7. Autres tailles d'écran (projecteur 1024 × 768, écran étroit avec le panneau en bas) :
 //    toutes les fiches défilent sans erreur dans la console
 for (const [width, height] of [[1024, 768], [860, 700]]) {
   const before = consoleErrors.length;

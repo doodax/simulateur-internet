@@ -10,6 +10,7 @@
   pointer-events: none;
 }
 .lieu-label {
+  width: max-content;
   max-width: 12em; /* une étiquette longue passe sur deux lignes */
   padding: 0.3em 0.8em;
   border: 2px solid;
