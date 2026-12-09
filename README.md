@@ -35,7 +35,7 @@ avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge
 sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
 vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes, paquets, ondes, photo),
 contrôle le cadrage des scènes « lieu » (1600 × 900, 1024 × 768, 1920 × 1080), refait le parcours avec « réduire les animations »
-(globe compris, y compris quand le réglage change en cours de route) et à d'autres tailles d'écran (1024 × 768, 860 × 700),
+(globe compris, y compris quand le réglage change en cours de route) et à d'autres tailles d'écran (1024 × 768 et 860 × 700, panneau en bas),
 teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
 On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
 

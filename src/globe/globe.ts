@@ -98,6 +98,9 @@ export function createGlobe(container: HTMLElement): GlobeScene {
     });
   }
 
+  // Globe.gl ne suit pas seul la taille de son conteneur (réduite quand le panneau passe en bas)
+  new ResizeObserver(() => globe.width(container.clientWidth).height(container.clientHeight)).observe(container);
+
   let rendering = true;
 
   return {

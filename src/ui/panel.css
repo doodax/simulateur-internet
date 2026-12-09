@@ -54,6 +54,8 @@
 .panel button.play { background: #e8e4d8; }
 .panel button:focus-visible { outline: 3px solid #3dd5f3; outline-offset: 2px; }
 .panel button:disabled { opacity: 0.35; cursor: default; }
-@media (max-width: 900px) {
-  .panel { left: 8px; right: 8px; bottom: 8px; width: auto; font-size: 16px; }
+/* Écran étroit (1024 px et moins) : panneau sous le globe, au plus 45 % de la hauteur, le texte défile */
+@media (max-width: 1024px) {
+  .panel { left: 8px; right: 8px; bottom: 8px; width: auto; font-size: 16px; max-height: calc(45vh - 8px);
+    background: #101a2c; box-shadow: 0 0 0 1px #2c3a55; } /* se distingue du fond de page */
 }

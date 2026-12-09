@@ -6,6 +6,9 @@
     <title>Simulateur Internet</title>
     <style>
       html, body, #globe { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+      body { background: #05080f; } /* même fond que le globe (src/globe/style.ts) : visible sous le globe quand le panneau est en bas */
+      /* Panneau en bas (voir panel.css) : le globe occupe la zone restée libre au-dessus */
+      @media (max-width: 1024px) { #globe { height: 55%; } }
     </style>
   </head>
   <body>

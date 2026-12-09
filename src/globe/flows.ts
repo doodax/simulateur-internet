@@ -146,7 +146,7 @@ export function createFlows(globe: GlobeInstance, specs: FlowSpec[]): FlowContro
     for (const m of allLineMaterials) m.resolution.set(container.clientWidth, container.clientHeight);
   };
   updateResolution();
-  window.addEventListener('resize', updateResolution);
+  new ResizeObserver(updateResolution).observe(container); // le canvas change de taille avec la fenêtre ou le panneau
 
   const start = performance.now();
   const frame = (now: number) => {
