@@ -31,6 +31,8 @@ export interface Step {
   parametres: Record<string, string>; // propres à la scène (ex. lieu, paquets)
   objets: string[]; // objets dessinés par la scène (ex. telephone, borne)
   etiquettes: Record<string, string>; // objet → texte de son étiquette (objets de la liste ci-dessus)
+  libelles: Record<string, string>; // textes affichés par la scène (clé → texte) ; les clés dépendent de la scène (voir SCENES)
+  exemples: string[]; // clés de « libelles » qui sont des exemples illustratifs, pas des faits : la scène y ajoute « (exemple) »
   evenement?: string; // animation jouée à l'entrée de l'étape (ex. photo-apparait), propre à la scène
   camera?: CameraTarget; // obligatoire pour une vue globe
   trajet: {
@@ -55,6 +57,9 @@ export interface SceneDef {
   parametres: Record<string, { obligatoire: boolean; valeurs?: string[] }>;
   objets: string[];
   evenements: string[];
+  libelles?: string[]; // clés du champ « libelles » que la scène sait afficher
+  // Vérifications propres à la scène (libellés ou paramètres obligatoires selon l'évènement) : liste d'erreurs
+  controle?: (fiche: { evenement?: string; parametres: Record<string, string>; libelles: Record<string, string> }) => string[];
 }
 export const SCENES: Record<string, SceneDef> = {
   globe: { vue: 'globe', parametres: {}, objets: [], evenements: [] },
@@ -68,7 +73,46 @@ export const SCENES: Record<string, SceneDef> = {
     // photo-apparait : vignette de la photo sur le téléphone et pastille « Photo × N » (N : champ copies)
     evenements: ['photo-apparait'],
   },
-  paquet: { vue: 'rapprochee', parametres: {}, objets: [], evenements: [] },
+  // Scène « paquet » (niveau 5) : la photo chiffrée, découpée en paquets, et un paquet ouvert en 4 couches.
+  paquet: {
+    vue: 'rapprochee',
+    parametres: {
+      pointdevue: { obligatoire: false, valeurs: ['alice', 'curieux'] }, // qui regarde les couches (obligatoire pour decoupage et couches)
+    },
+    objets: [],
+    // compression-chiffrement : la vignette rétrécit, se brouille, un cadenas apparaît (étape 2)
+    // decoupage : la photo chiffrée se découpe en paquets, l'un d'eux s'ouvre en 4 couches (étape 3)
+    // couches : les 4 couches d'un paquet, lues par Alice ou par le curieux (étape 4, deuxième partie)
+    evenements: ['compression-chiffrement', 'decoupage', 'couches'],
+    libelles: [
+      'photo-taille-avant', 'photo-taille-apres', 'photo-chiffree', 'decoupage-total',
+      'couche1-titre', 'couche1-detail', 'couche2-titre', 'couche2-detail',
+      'couche3-titre', 'couche3-detail', 'couche4-titre',
+      'couche4-contenu-alice', 'couche4-contenu-curieux', 'couche4-octets', 'lisible', 'illisible',
+    ],
+    controle: ({ evenement, parametres, libelles }) => {
+      const out: string[] = [];
+      const couches = [
+        'couche1-titre', 'couche1-detail', 'couche2-titre', 'couche2-detail',
+        'couche3-titre', 'couche3-detail', 'couche4-titre',
+      ];
+      let requis: string[] = [];
+      if (!evenement) out.push('la scène « paquet » demande « evenement » (compression-chiffrement, decoupage ou couches).');
+      else if (evenement === 'compression-chiffrement') requis = ['photo-taille-avant', 'photo-taille-apres', 'photo-chiffree'];
+      else {
+        if (!parametres.pointdevue) out.push(`« evenement: ${evenement} » demande « parametres.pointdevue » (alice ou curieux).`);
+        const curieux = parametres.pointdevue === 'curieux';
+        if (evenement === 'decoupage' && curieux) out.push("« evenement: decoupage » se regarde du point de vue d'Alice (« pointdevue: alice »).");
+        requis = [
+          ...couches,
+          ...(evenement === 'decoupage' ? ['decoupage-total'] : []),
+          ...(curieux ? ['couche4-contenu-curieux', 'couche4-octets', 'lisible', 'illisible'] : ['couche4-contenu-alice']),
+        ];
+      }
+      for (const k of requis) if (!libelles[k]) out.push(`« libelles.${k} » manque (nécessaire à « evenement: ${evenement} »).`);
+      return out;
+    },
+  },
 };
 
 // Id de l'arc « idée reçue » de l'étape 0, utilisable dans « trajet.visibles »
@@ -82,7 +126,7 @@ export interface Known {
 }
 
 const KEYS = [
-  'etape', 'titre', 'niveau', 'vue', 'scene', 'parametres', 'objets', 'etiquettes', 'camera', 'trajet', 'lieux',
+  'etape', 'titre', 'niveau', 'vue', 'scene', 'parametres', 'objets', 'etiquettes', 'libelles', 'exemples', 'camera', 'trajet', 'lieux',
   'vocabulaire', 'copies', 'evenement', 'fait', 'source', 'simplification', 'duree',
 ];
 
@@ -279,6 +323,23 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
     }
   }
 
+  // Textes affichés par la scène, et ceux qui ne sont que des exemples illustratifs
+  const libelles: Record<string, string> = {};
+  if (head.libelles !== undefined && head.libelles !== null) {
+    if (!isObj(head.libelles)) err('« libelles » doit être une liste de champs « clé: texte ».');
+    else {
+      const connus = sceneDef?.libelles ?? [];
+      for (const [k, v] of Object.entries(head.libelles)) {
+        if (sceneDef && !connus.includes(k)) {
+          err(`« libelles.${k} » est inconnu pour la scène « ${scene} »${connus.length ? ` (possibles : ${connus.join(', ')})` : " : cette scène n'a pas de libellés"}.`);
+        } else if (typeof v !== 'string' || !v.trim()) err(`« libelles.${k} » doit être un texte non vide.`);
+        else libelles[k] = frenchSpaces(v.trim());
+      }
+    }
+  }
+  const exemples = list(head.exemples, 'exemples', null);
+  for (const k of exemples) if (!libelles[k]) err(`« exemples » : « ${k} » doit être une clé de « libelles ».`);
+
   let camera: CameraTarget | undefined;
   if (head.camera !== undefined) {
     const c = head.camera;
@@ -333,6 +394,8 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
     if (!copies.length) err('« evenement: photo-apparait » demande « copies » (le numéro affiché dans « Photo × N »).');
   }
 
+  if (sceneDef?.controle) for (const m of sceneDef.controle({ evenement, parametres, libelles })) err(m);
+
   const fait = str('fait', false);
   const simplification = str('simplification', false);
   let source: Step['source'];
@@ -359,7 +422,7 @@ export function parseStep(fichier: string, raw: string, known: Known): { step?: 
   return {
     errors,
     step: {
-      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, objets, etiquettes, evenement, camera,
+      fichier, etape, titre: frenchSpaces(titre), niveau, vue: vue as Vue, scene, parametres, objets, etiquettes, libelles, exemples, evenement, camera,
       trajet, lieux, vocabulaire, copies, duree, texte, source,
       fait: fait && frenchSpaces(fait),
       simplification: simplification && frenchSpaces(simplification),

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>C · Vue du paquet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#F5B82E}a:hover{color:#FFD36B}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; box-sizing: border-box; background: #0B1528; color: #ECE7DA; overflow: hidden">
+
+<div style="position: absolute; left: 64px; top: 44px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #F5B82E">ÉTAPE 4 · NIVEAU 5 · UN PAQUET</div>
+<h1 style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1.15">Wi-Fi ouvert du café : qui voit quoi ?</h1>
+</div>
+
+<div style="position: absolute; right: 64px; top: 56px; display: flex; gap: 8px; padding: 6px; background: #142544; border-radius: 999px">
+<button type="button" onClick="{{ setAlice }}" style="{{ aliceBtn }}">Vue d'Alice</button>
+<button type="button" onClick="{{ setCurieux }}" style="{{ curieuxBtn }}">Vue du curieux</button>
+</div>
+
+<div style="position: absolute; left: 64px; top: 160px; width: 1152px; box-sizing: border-box; padding: 16px 24px 24px; background: #12213D; border: 2px solid #2C4A7C; border-radius: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #9FB2D3">1 · ACCÈS RÉSEAU — Wi-Fi</div>
+<div style="font-size: 16px">Du téléphone d'Alice à la borne du café</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 16px 24px 24px; background: #172A4C; border: 2px solid #35578F; border-radius: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #9FB2D3">2 · INTERNET — IP</div>
+<div style="font-size: 16px">De : téléphone d'Alice → À : serveur Meta</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 16px 24px 24px; background: #1C335C; border: 2px solid #4167A6; border-radius: 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #9FB2D3">3 · TRANSPORT — TCP</div>
+<div style="font-size: 16px">Port 443 · paquet n° 37 sur environ 150</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 16px 24px 20px; background: #0B1528; border: 2px solid #F5B82E; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #F5B82E">4 · APPLICATION — WhatsApp (contenu)</div>
+<sc-if value="{{ isAlice }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 20px; height: 84px">
+<svg aria-hidden="true" width="112" height="76" viewBox="0 0 112 76"><rect width="112" height="76" rx="8" fill="#2C4A7C"/><circle cx="84" cy="20" r="9" fill="#F5B82E"/><path d="M0 64l30-30 24 22 18-14 40 32v2H0z" fill="#E8E4D8"/></svg>
+<div style="font-size: 18px; line-height: 1.4">Un morceau de la photo de Lausanne,<br>encore lisible sur le téléphone d'Alice.</div>
+</div>
+</sc-if>
+<sc-if value="{{ isCurieux }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 20px; height: 84px">
+<div style="width: 112px; height: 76px; border-radius: 8px; background: repeating-linear-gradient(45deg, #2A1720 0 8px, #3A2030 8px 16px); display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF8A75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+</div>
+<div style="font-size: 18px; line-height: 1.4; font-family: ui-monospace, Menlo, monospace; color: #F3B3A8">9f3a 0c7e b21d 44e8 a07f 1c92 …<br>Illisible : chiffré de bout en bout</div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 64px; top: 620px; width: 1152px; font-size: 20px; line-height: 1.45">{{ caption }}</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'alice' };
+  }
+  renderVals() {
+    const curieux = this.state.mode === 'curieux';
+    const base = 'min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer;';
+    const on = base + ' background: #F5B82E; color: #0B1528;';
+    const off = base + ' background: transparent; color: #ECE7DA;';
+    return {
+      isAlice: !curieux,
+      isCurieux: curieux,
+      aliceBtn: curieux ? off : on,
+      curieuxBtn: curieux ? on : off,
+      setAlice: () => this.setState({ mode: 'alice' }),
+      setCurieux: () => this.setState({ mode: 'curieux' }),
+      caption: curieux
+        ? 'Le curieux lit les enveloppes extérieures (d’où, vers où, combien) mais pas le contenu : la photo reste chiffrée.'
+        : 'Avant de partir, chaque morceau de la photo est emballé dans 4 couches, comme des enveloppes glissées les unes dans les autres.'
+    };
+  }
+}
+</script>
+</body>
+</html>

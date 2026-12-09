@@ -2,11 +2,13 @@
 // Ouvre dist/index.html comme simple fichier (sans serveur), puis :
 //   - parcourt toutes les fiches 0 → 10 → 0 au clavier (flèches, Page précédente / suivante) ;
 //   - vérifie que chaque fiche s'affiche avec la bonne scène : globe, lieu (variante, étiquettes
-//     et paquets de la fiche) ou écran provisoire « Vue à venir » ;
+//     et paquets de la fiche), paquet (évènement, point de vue, tous les libellés de la fiche, exemples signalés)
+//     ou écran provisoire « Vue à venir » ;
 //   - vérifie qu'Espace et Entrée sur un bouton qui a le focus n'avancent que d'une étape ;
 //   - vérifie la lecture automatique et la pause ;
-//   - avec le réglage « réduire les animations » : scènes « lieu » sans animation continue ;
-//   - cadrage de la scène « lieu » (objets, décor clé, étiquettes) en 1600×900, 1024×768 et 1920×1080 ;
+//   - avec le réglage « réduire les animations » : scènes « lieu » sans animation continue, scènes « paquet » dans leur état final ;
+//   - cadrage des scènes « lieu » (objets, décor clé, étiquettes) et « paquet » (schéma entier, échelle lisible)
+//     en 1600×900, 1024×768 et 1920×1080 ;
 //   - « réduire les animations » aussi sur le globe, et changement du réglage en direct ;
 //   - refait le parcours en 1024 × 768 et 860 × 700 (panneau en bas) ;
 //   - relève toute erreur de la console.
@@ -73,6 +75,17 @@ const sceneState = (p = page) => p.evaluate(() => {
     photo: !!document.querySelector('.lieu-photo'),
     badge: document.querySelector('.lieu-badge')?.textContent ?? null,
     placeholder: !!document.querySelector('.scene-placeholder'),
+    paquet: (() => {
+      const pq = document.querySelector('.scene-paquet');
+      if (!pq) return null;
+      return {
+        evenement: pq.dataset.evenement,
+        pointdevue: pq.dataset.pointdevue,
+        texte: pq.textContent.replace(/\s+/g, ' '),
+        exemples: pq.querySelectorAll('.pq-exemple').length,
+        fixe: !!pq.querySelector('.pq-cadre.pq-fixe'),
+      };
+    })(),
   };
 });
 const ui = json('ui.json');
@@ -92,8 +105,19 @@ async function checkScene(step) {
     if (photo && s.badge !== badgeOf(step)) sceneProblems.push(`${where} : pastille « ${s.badge} » au lieu de « ${badgeOf(step)} »`);
     if (!photo && s.badge) sceneProblems.push(`${where} : pastille « ${s.badge} » inattendue`);
     if (s.placeholder) sceneProblems.push(`${where} : écran « Vue à venir » affiché`);
+  } else if (step.scene === 'paquet') {
+    const q = s.paquet;
+    if (!q) sceneProblems.push(`${where} : scène « paquet » absente`);
+    else {
+      if (q.evenement !== step.evenement) sceneProblems.push(`${where} : évènement « ${q.evenement} » au lieu de « ${step.evenement} »`);
+      if (q.pointdevue !== (step.parametres.pointdevue ?? '')) sceneProblems.push(`${where} : point de vue « ${q.pointdevue} »`);
+      const manquants = Object.values(step.libelles).filter((t) => !q.texte.includes(t.replace(/\s+/g, ' ')));
+      if (manquants.length) sceneProblems.push(`${where} : libellé(s) absent(s) de la scène : ${manquants.join(' | ')}`);
+      if (q.exemples !== step.exemples.length) sceneProblems.push(`${where} : ${q.exemples} exemple(s) signalé(s) au lieu de ${step.exemples.length}`);
+    }
+    if (s.lieu || s.placeholder) sceneProblems.push(`${where} : une autre scène est affichée`);
   } else if (step.scene === 'globe') {
-    if (s.lieu || s.placeholder) sceneProblems.push(`${where} : une vue rapprochée couvre le globe`);
+    if (s.lieu || s.paquet || s.placeholder) sceneProblems.push(`${where} : une vue rapprochée couvre le globe`);
   } else if (!s.placeholder) {
     sceneProblems.push(`${where} : écran « Vue à venir » attendu`);
   }
@@ -120,7 +144,7 @@ const total = seen.length;
 check(total === steps.length && seen.at(-1) === 'Étape 10 / 10', `aller : ${total} fiches sur ${steps.length}, arrivée « ${seen.at(-1)} »`);
 check(new Set(seen).size === total, 'aller : chaque fiche affichée une seule fois');
 console.log(`  ${seen.join(' → ')}`);
-check(sceneProblems.length === 0, `scènes : chaque fiche affiche la scène demandée (lieu : variante, étiquettes, paquets, ondes, photo)`);
+check(sceneProblems.length === 0, `scènes : chaque fiche affiche la scène demandée (lieu : variante, étiquettes, paquets, ondes, photo ; paquet : évènement, point de vue, libellés, exemples)`);
 for (const p of sceneProblems) console.log(`  ${p}`);
 
 const back = [seen.at(-1)];
@@ -188,23 +212,43 @@ await calme.waitForSelector('.panel .counter');
 const calmeProblems = [];
 let position = 0;
 for (const [i, step] of steps.entries()) {
-  if (step.scene !== 'lieu') continue;
+  if (step.scene !== 'lieu' && step.scene !== 'paquet') continue;
   for (; position < i; position++) await calme.keyboard.press('ArrowRight');
   await sleep(600);
   const s = await sceneState(calme);
   const where = step.fichier;
+  if (step.scene === 'paquet') {
+    // État final affiché d'emblée : plus d'animation en cours, cadenas et couches visibles
+    const etat = await calme.evaluate(() => {
+      const racine = document.querySelector('.scene-paquet');
+      const opacite = (sel) => { const el = racine.querySelector(sel); return el ? getComputedStyle(el).opacity : null; };
+      return {
+        enCours: racine.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
+        couche1: opacite('.pq-couche1 > header'),
+        apres: opacite('.pq-taille-apres'),
+        avant: opacite('.pq-taille-avant'),
+        cadenas: opacite('.pq-cadenas'),
+      };
+    });
+    if (!s.paquet?.fixe) calmeProblems.push(`${where} : la scène n'est pas dans son état final`);
+    if (etat.enCours) calmeProblems.push(`${where} : ${etat.enCours} animation(s) encore en cours`);
+    if (step.evenement === 'compression-chiffrement' && !(etat.apres === '1' && etat.avant === '0' && etat.cadenas === '1')) calmeProblems.push(`${where} : état final incomplet (${JSON.stringify(etat)})`);
+    if (step.evenement !== 'compression-chiffrement' && etat.couche1 !== '1') calmeProblems.push(`${where} : couches pas encore visibles (${etat.couche1})`);
+    if (captures) await calme.screenshot({ path: join(captures, `${step.fichier.replace(/\.md$/, '')}-sans-animation.png`) });
+    continue;
+  }
   if (s.paquetsAnimes) calmeProblems.push(`${where} : ${s.paquetsAnimes} paquet(s) encore animé(s)`);
   if (Boolean(step.parametres.paquets) !== s.paquets > 0) calmeProblems.push(`${where} : ${s.paquets} paquet(s) immobile(s)`);
   if (s.ondes && s.ondes !== 'none') calmeProblems.push(`${where} : les ondes pulsent encore`);
   if (step.evenement === 'photo-apparait' && s.badge !== badgeOf(step)) calmeProblems.push(`${where} : pastille « ${s.badge} »`);
   if (captures && step.parametres.paquets) await calme.screenshot({ path: join(captures, `${step.fichier.replace(/\.md$/, '')}-sans-animation.png`) });
 }
-check(calmeProblems.length === 0, 'réduire les animations : ondes et paquets immobiles, pastille affichée');
+check(calmeProblems.length === 0, 'réduire les animations : ondes et paquets immobiles, pastille affichée ; scènes « paquet » dans leur état final');
 for (const p of calmeProblems) console.log(`  ${p}`);
 await calme.close();
 
-// 5. Cadrage de la scène « lieu » : objets, décor qui identifie le lieu (machine à café, lit) et étiquettes
-//    entièrement visibles, à droite du panneau, à trois tailles d'écran
+// 5. Cadrage : scène « lieu » (objets, décor qui identifie le lieu, étiquettes) et scène « paquet » (schéma entier,
+//    échelle assez grande pour rester lisible) entièrement visibles, à côté ou au-dessus du panneau, à trois tailles d'écran
 const cadrageProblems = [];
 for (const [width, height] of [[1600, 900], [1024, 768], [1920, 1080]]) {
   const p = await browser.newPage({ viewport: { width, height } });
@@ -214,14 +258,15 @@ for (const [width, height] of [[1600, 900], [1024, 768], [1920, 1080]]) {
   await p.waitForSelector('.panel .counter');
   let position = 0;
   for (const [i, step] of steps.entries()) {
-    if (step.scene !== 'lieu') continue;
+    if (step.scene !== 'lieu' && step.scene !== 'paquet') continue;
     for (; position < i; position++) await p.keyboard.press('ArrowRight');
     await sleep(2800); // laisse finir l'apparition de la pastille
     const m = await p.evaluate(() => {
       const rect = (el) => { const b = el.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; };
       return {
         panneau: rect(document.querySelector('.panel')),
-        elements: [...document.querySelectorAll('.lieu-label, .lieu-badge, .scene-lieu [data-cle]')].map(rect),
+        elements: [...document.querySelectorAll('.lieu-label, .lieu-badge, .scene-lieu [data-cle], .pq-cadre')].map(rect),
+        echellePaquet: document.querySelector('.pq-cadre') ? document.querySelector('.pq-cadre').getBoundingClientRect().width / document.querySelector('.pq-cadre').offsetWidth : null,
       };
     });
     const where = `${width}×${height} ${step.fichier}`;
@@ -230,6 +275,8 @@ for (const [width, height] of [[1600, 900], [1024, 768], [1920, 1080]]) {
     if (dehors.length) cadrageProblems.push(`${where} : ${dehors.length} élément(s) hors de l'écran`);
     const sousPanneau = m.elements.filter((e) => e.x0 < m.panneau.x1 - 1 && e.y1 > m.panneau.y0 + 1);
     if (sousPanneau.length) cadrageProblems.push(`${where} : ${sousPanneau.length} élément(s) sous le panneau`);
+    if (m.echellePaquet !== null && m.echellePaquet < 0.75) cadrageProblems.push(`${where} : schéma trop petit (échelle ${m.echellePaquet.toFixed(2)})`);
+    if (m.echellePaquet !== null) console.log(`  ${where} : échelle du schéma ${m.echellePaquet.toFixed(2)}`);
     const haut = Math.min(...m.elements.map((e) => e.y0));
     const bas = Math.max(...m.elements.map((e) => e.y1));
     console.log(`  ${where} : objets de y=${Math.round(haut)} à ${Math.round(bas)} sur ${height} px (${Math.round(((bas - haut) / height) * 100)} % de la hauteur)`);
@@ -237,7 +284,7 @@ for (const [width, height] of [[1600, 900], [1024, 768], [1920, 1080]]) {
   }
   await p.close();
 }
-check(cadrageProblems.length === 0, 'cadrage : objets, décor clé et étiquettes visibles, à droite du panneau (1600×900, 1024×768, 1920×1080)');
+check(cadrageProblems.length === 0, 'cadrage : objets, décor clé, étiquettes et schémas « paquet » visibles, hors du panneau (1600×900, 1024×768, 1920×1080)');
 for (const m of cadrageProblems) console.log(`  ${m}`);
 
 // 6. « Réduire les animations » sur le globe : le paquet reste immobile ; sans ce réglage, il bouge.

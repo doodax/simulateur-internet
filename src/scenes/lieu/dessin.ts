@@ -5,6 +5,7 @@
 // Aucun texte ici : les étiquettes viennent de la fiche et sont posées en HTML (voir index.ts).
 // Animations (ondes, vignette de la photo) : classes CSS de lieu.css, coupées si l'utilisateur
 // demande moins d'animations (prefers-reduced-motion, voir ui/mouvement.ts).
+import { vignetteFormes } from '../vignette';
 import { lieuStyle as s } from './style';
 
 export type Lieu = 'cafe' | 'hotel';
@@ -170,11 +171,7 @@ function ondes(): string {
 // Vignette d'une photo sur l'écran du téléphone (paysage stylisé), avec un halo qui s'élargit une fois
 const photo = `
   <circle class="lieu-photo-halo" cx="251" cy="444" r="34" fill="none" stroke="${s.wifi}" stroke-width="4"/>
-  <g class="lieu-photo">
-    <rect x="241" y="430" width="20" height="26" rx="2" fill="${s.photoCiel}"/>
-    <circle cx="255" cy="436" r="3" fill="${s.wifi}"/>
-    <path d="M241 456v-7l6-7 5 6 3-3 6 6v5z" fill="${s.meuble}"/>
-  </g>`;
+  <g transform="translate(241 430)"><g class="lieu-photo">${vignetteFormes}</g></g>`;
 
 // Paquets le long du trajet. Animés en boucle (SMIL : s'arrête de lui-même quand le dessin est retiré),
 // ou immobiles, répartis le long du trajet, si l'utilisateur demande moins d'animations.

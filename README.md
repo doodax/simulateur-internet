@@ -33,8 +33,8 @@ npm run verifier   # construire dist/, puis dérouler le récit 0 → 10 → 0 d
 `npm run build` échoue si une fiche de `content/steps/` est invalide (champ manquant, identifiant inconnu…),
 avec la liste des corrections à faire. `npm run verifier` pilote Microsoft Edge (installé sur Windows)
 sans l'afficher : il ouvre `dist/index.html` comme un simple fichier, parcourt toutes les fiches au clavier,
-vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes, paquets, ondes, photo),
-contrôle le cadrage des scènes « lieu » (1600 × 900, 1024 × 768, 1920 × 1080), refait le parcours avec « réduire les animations »
+vérifie que chacune affiche la scène demandée (pour un lieu : variante, étiquettes, paquets, ondes, photo ; pour un paquet : évènement, point de vue, tous les libellés de la fiche),
+contrôle le cadrage des scènes « lieu » et « paquet » (1600 × 900, 1024 × 768, 1920 × 1080), refait le parcours avec « réduire les animations »
 (globe compris, y compris quand le réglage change en cours de route) et à d'autres tailles d'écran (1024 × 768 et 860 × 700, panneau en bas),
 teste Espace / Entrée, lecture et pause, et vérifie qu'aucune erreur n'apparaît dans la console.
 On peut lui passer un dossier pour enregistrer des captures : `node scripts/verifier-recit.mjs captures`.
@@ -66,7 +66,7 @@ Points qui attendent une relecture : [`docs/a-relire.md`](docs/a-relire.md).
 
 | Fichier | Contenu |
 |---|---|
-| `content/steps/*.md` | Une fiche par étape du récit (ou par partie d'étape : l'étape 0 en a trois) |
+| `content/steps/*.md` | Une fiche par étape du récit (ou par partie d'étape : l'étape 0 en a trois, l'étape 4 en a deux) |
 | `content/places.json` | Lieux : nom, coordonnées, type, côté de l'étiquette |
 | `content/route.json` | Arc « satellite » et segments du vrai trajet, dans l'ordre (champ facultatif `via` : points de passage `[lat, lng]`, pour un tracé qui évite les terres) |
 | `content/glossary.json` | Vocabulaire : terme et définition, cités par les fiches |
@@ -126,8 +126,31 @@ Les paquets circulent entre le téléphone et la borne (il faut ces deux objets)
 Le build refuse un lieu, un objet, une valeur de `paquets` ou un évènement inconnus,
 et une étiquette pour un objet qui n'est pas dans `objets`.
 
+Une fiche de la scène `paquet` (vue rapprochée du paquet, niveau 5) choisit l'animation et le point de vue,
+et fournit **tous** les textes du schéma dans `libelles` :
+
+```yaml
+scene: paquet
+evenement: decoupage          # compression-chiffrement (étape 2) | decoupage (étape 3) | couches (étape 4, 2e partie)
+parametres: { pointdevue: alice }   # alice ou curieux ; obligatoire pour decoupage et couches
+libelles:                     # clé: texte ; les clés dépendent de l'évènement (le build signale celles qui manquent)
+  decoupage-total: "environ 150 paquets"
+  couche1-titre: "1 · Accès réseau — Wi-Fi"
+  couche1-detail: "Du téléphone d'Alice à la borne du café"
+  # … couche2-…, couche3-…, couche4-titre, couche4-contenu-alice (ou -curieux, couche4-octets, lisible, illisible)
+  couche3-detail: "Paquet n° 37 sur environ 150"
+exemples: [couche3-detail]    # facultatif : clés de libelles qui sont des exemples illustratifs, pas des faits
+```
+
+Le schéma montre les 4 couches TCP/IP emboîtées (accès réseau, Internet, transport, application).
+En `pointdevue: curieux`, les couches 1 à 3 sont marquées lisibles et la couche 4 illisible (contenu chiffré).
+**Exemples** : une valeur d'exemple (« paquet n° 37 ») n'est pas un fait à vérifier ; la liste `exemples` la fait
+afficher suivie de « (exemple) » (mot dans `content/ui.json`). Elle ne figure donc pas dans `docs/a-relire.md`.
+Les autres chiffres des libellés (« environ 200 ko », « environ 150 paquets ») restent des faits : `<!-- À VÉRIFIER -->`.
+
 Si Windows demande moins d'animations (Paramètres > Accessibilité > Effets visuels > Effets d'animation),
-les ondes ne pulsent plus, la photo apparaît sans effet et les paquets sont dessinés immobiles le long du trajet.
+les ondes ne pulsent plus, la photo apparaît sans effet et les paquets sont dessinés immobiles le long du trajet ;
+la scène « paquet » s'affiche directement dans son état final.
 Sur le globe, le paquet de chaque segment reste immobile au milieu du segment. Le réglage est relu en direct :
 le changer pendant une présentation suffit, sans recharger la page.
 
@@ -166,9 +189,14 @@ Un titre `###` suivi d'une liste `- …` forme un encadré ; une ligne qui comme
   `index.ts` : cadrage (les objets de l'étape, le décor qui identifie le lieu — machine à café, lit — et les étiquettes
   sont agrandis, jusqu'à `echelleMax`, et centrés à droite du panneau ; le reste du décor peut être coupé), étiquettes de la fiche,
   pastille « Photo × N », paquets animés ou immobiles ; `lieu.css` : ondes et apparition de la photo.
-- `src/ui/mouvement.ts` : lecture du réglage « réduire les animations », partagée par le globe et la scène « lieu ».
-- `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes pas encore écrites (aujourd'hui `paquet`).
-- `src/scenes/index.ts` : registre des scènes. Pour brancher une nouvelle scène (`paquet`),
+- `src/scenes/paquet/` : scène « paquet » (étapes 2, 3 et 4, 2e partie), schéma en HTML/CSS d'après
+  `docs/maquettes/paquet-couches.html` : vignette de la photo qui rétrécit puis se brouille, paquets, 4 couches emboîtées.
+  `style.ts` : couleurs, tailles et rythme ; `dessin.ts` : structure (tous les textes viennent des libellés de la fiche) ;
+  `paquet.css` : animations ; `index.ts` : mise à l'échelle dans la place libre à côté du panneau.
+- `src/scenes/vignette.ts` : la vignette de la photo, partagée par les scènes « lieu » et « paquet ».
+- `src/ui/mouvement.ts` : lecture du réglage « réduire les animations », partagée par le globe et les scènes.
+- `src/scenes/placeholder.ts` : écran provisoire « Vue à venir » pour les scènes connues des fiches mais pas encore écrites.
+- `src/scenes/index.ts` : registre des scènes. Pour brancher une nouvelle scène,
   écrire le fichier puis l'ajouter à `implementations` : ni le moteur ni les fiches ne changent.
 - `src/ui/panel.ts` : panneau de texte (paragraphes, encadrés, avertissements), vocabulaire et boutons ;
   met en évidence le segment que montre la caméra.

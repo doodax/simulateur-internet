@@ -1,7 +1,7 @@
 # À relire et à vérifier
 
 Liste de tous les points qui attendent une relecture de l'enseignant, pour avoir une vue d'ensemble.
-Mise à jour : 7 décembre 2026 (moteur du récit, étapes 0 à 10 ; scène « lieu » des étapes 1, 4 et 9).
+Mise à jour : 9 décembre 2026 (moteur du récit, étapes 0 à 10 ; scènes « lieu » (étapes 1, 4 et 9) et « paquet » (étapes 2, 3 et 4, 2e partie)).
 
 Pour retrouver les marqueurs dans le dépôt :
 
@@ -15,6 +15,7 @@ ajouter la source dans `docs/scenario.md` (« Faits vérifiés et sources »), p
 
 ## 1. Faits affichés dans les fiches (`content/steps/`)
 
+Les exemples illustratifs (champ `exemples` des fiches : « paquet n° 37 », les octets de la couche 4) ne sont pas des faits : ils ne figurent pas ici.
 Chaque fait non encore sourcé porte un commentaire `<!-- À VÉRIFIER -->` juste sous la phrase concernée
 (le commentaire n'est pas affiché dans l'application).
 
@@ -23,11 +24,12 @@ Chaque fait non encore sourcé porte un commentaire `<!-- À VÉRIFIER -->` just
 | [ ] `02-compression-chiffrement.md` | « de quelques mégaoctets à environ 200 kilooctets » | taille réelle après compression par WhatsApp |
 | [ ] `02-compression-chiffrement.md` | « la chiffre avec une clé que seul Bob pourra utiliser » | source sur le chiffrement de bout en bout des photos WhatsApp |
 | [ ] `03-paquets.md` | « environ 150 paquets » | ordre de grandeur, cohérent avec ≈ 200 ko |
-| [ ] `04-wifi-cafe.md` | encadré « Ce que le curieux voit » : WhatsApp, heure de l'envoi, quantité de données | ce qu'un voisin voit vraiment sur un Wi-Fi ouvert non chiffré, et par quel moyen |
-| [ ] `04-wifi-cafe.md` | « Des adresses techniques du téléphone (adresse MAC, souvent aléatoire, et adresse IP privée) » | formulation de l'enseignant, à sourcer |
-| [ ] `04-wifi-cafe.md` | encadré « Ce qu'il ne voit pas » : la photo, le texte, « Que la photo est destinée à Bob » | formulation de l'enseignant : le curieux voit seulement que le téléphone échange avec des serveurs de WhatsApp ; à sourcer |
-| [ ] `04-wifi-cafe.md` | simplification « On suppose un Wi-Fi ouvert classique […] (Wi-Fi Enhanced Open) chiffrent cette liaison. » | formulation de l'enseignant, à sourcer (aussi dans `docs/scenario.md`) |
-| [ ] `04-wifi-cafe.md` | « Le vrai danger : un faux point d'accès, par exemple nommé « Starbucks_Free » […] » | expliquer et sourcer le risque ; le nom est un exemple (repris de la maquette) |
+| [ ] `04-2-vue-du-curieux.md` | « Il lit les enveloppes extérieures (d'où, vers où, combien), mais pas le contenu » ; couches 1 à 3 marquées « lisibles », couche 4 « illisible » | ce qu'un curieux lit réellement à chaque couche sur un Wi-Fi ouvert (en-têtes Wi-Fi, IP, TCP) ; légende reprise de la maquette, à sourcer |
+| [ ] `04-2-vue-du-curieux.md` | encadré « Ce que le curieux voit » : WhatsApp, heure de l'envoi, quantité de données | ce qu'un voisin voit vraiment sur un Wi-Fi ouvert non chiffré, et par quel moyen |
+| [ ] `04-2-vue-du-curieux.md` | « Des adresses techniques du téléphone (adresse MAC, souvent aléatoire, et adresse IP privée) » | formulation de l'enseignant, à sourcer |
+| [ ] `04-2-vue-du-curieux.md` | encadré « Ce qu'il ne voit pas » : la photo, le texte, « Que la photo est destinée à Bob » | formulation de l'enseignant : le curieux voit seulement que le téléphone échange avec des serveurs de WhatsApp ; à sourcer |
+| [ ] `04-1-wifi-cafe.md` et `04-2-vue-du-curieux.md` | simplification « On suppose un Wi-Fi ouvert classique […] (Wi-Fi Enhanced Open) chiffrent cette liaison. » | formulation de l'enseignant, à sourcer (aussi dans `docs/scenario.md`) |
+| [ ] `04-1-wifi-cafe.md` | « Le vrai danger : un faux point d'accès, par exemple nommé « Starbucks_Free » […] » | expliquer et sourcer le risque ; le nom est un exemple (repris de la maquette) |
 | [ ] `06-serveur-meta.md` | « le lien vers la photo et la clé » | fonctionnement réel de l'envoi des médias |
 | [ ] `06-serveur-meta.md` | « Meta […] sait qui écrit à qui, et quand » | métadonnées connues de Meta ; source |
 | [ ] `07-notification-push.md` | « réveillé par le service de notifications de Google » | WhatsApp sur Android passe bien par ce service ; source |

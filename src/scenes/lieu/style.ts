@@ -23,7 +23,6 @@ export const lieuStyle = {
   curieux: rouge,
   curieuxFond: '#2a1720',
 
-  photoCiel: g.flow.colors.cable, // vignette de la photo sur le téléphone
   pastillePhoto: { fond: jaune, texte: '#0b1528' }, // « Photo × N »
 
   // Paquets : petits carrés qui parcourent en boucle le trajet téléphone ↔ borne (symbole, pas le nombre réel)

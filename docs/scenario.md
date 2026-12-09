@@ -36,7 +36,7 @@ Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils so
 | 1. Alice envoie la photo | Le café, le téléphone d'Alice (4) | La photo existe d'abord sur le téléphone d'Alice. | application, fichier, octet | Copie 1 |
 | 2. Compression et chiffrement | Le fichier rétrécit, puis se couvre d'un cadenas (5) | WhatsApp réduit la photo (quelques Mo → environ 200 ko) et la chiffre avec une clé que seul Bob pourra utiliser. | compression, chiffrement de bout en bout, clé | Qui détient les clés ? |
 | 3. Découpage en paquets | La photo se découpe en environ 150 paquets étiquetés (5) | Chaque paquet porte une adresse de départ et d'arrivée, et un numéro d'ordre. | paquet, adresse IP, port, TCP, 4 couches | — |
-| 4. Wi-Fi ouvert du café | Les paquets filent vers la borne ; un curieux à la table voisine (4) | Sur un Wi-Fi ouvert, on peut voir qu'Alice utilise WhatsApp, pas la photo. Le vrai danger : un faux point d'accès. | Wi-Fi, point d'accès, métadonnées, TLS | Sécurité |
+| 4. Wi-Fi ouvert du café | En deux temps (voir « Étape 4 » ci-dessous) : le café et le curieux (4), puis le paquet vu par le curieux (5) | Sur un Wi-Fi ouvert, on peut voir qu'Alice utilise WhatsApp, pas la photo. Le vrai danger : un faux point d'accès. | Wi-Fi, point d'accès, métadonnées, TLS | Sécurité |
 | 5. Routeur et fournisseur d'accès | Fibre du café vers le fournisseur d'accès (3) | Le routeur du café remplace l'adresse privée d'Alice par une adresse publique, puis le fournisseur achemine les paquets. | routeur, IP privée / publique, NAT, FAI, fibre | — |
 | 6. Serveur Meta | Un datacenter en Europe (2) | Le serveur garde la photo chiffrée et envoie à Bob un petit message : le lien et la clé. | datacenter, serveur, cloud | Copie 2 ; Meta sait qui écrit à qui, et quand |
 | 7. Notification push | Une alerte part vers le téléphone de Bob (2) | Le téléphone de Bob est réveillé par le service de notifications de Google. | notification push | Google sait qu'un message WhatsApp arrive à Bob, et quand |
@@ -64,6 +64,19 @@ Les routeurs ne gardent aucune copie : les paquets ne font que passer, et ils so
 - **Positions :** le câble transatlantique (Amitié) et ses points d'atterrissement sont réels et sourcés
   (voir « Faits vérifiés et sources ») ; le serveur Meta reste une position symbolique en Europe.
   Coordonnées utilisées : `docs/sources-donnees.md`.
+
+### Étape 4 — Le Wi-Fi ouvert du café, en deux temps
+
+1. **La mise en situation** (café, niveau 4). Les paquets partent du téléphone d'Alice vers la borne ; un curieux assis à la table
+   voisine peut capter les ondes. Avertissement : le vrai danger est un faux point d'accès (nom d'exemple : « Starbucks_Free »).
+2. **Le paquet vu par le curieux** (niveau 5). Les 4 couches du paquet, comme à l'étape 3, mais du point de vue du curieux :
+   les couches 1 à 3 (accès réseau, IP, TCP) sont lisibles, le contenu de la couche 4 est illisible (chiffré de bout en bout).
+   Sur le Wi-Fi, avant le routeur, l'adresse source de la couche IP est l'adresse **privée** du téléphone ;
+   sa traduction en adresse publique (NAT) est le sujet de l'étape 5.
+   Le panneau liste ce que le curieux voit et ce qu'il ne voit pas.
+
+Étape 3 : le même schéma, vu par Alice, après le découpage de la photo chiffrée en paquets (on en montre une dizaine,
+avec la mention « environ 150 paquets »). « Paquet n° 37 » est un exemple illustratif, pas un fait.
 
 ## Question finale
 

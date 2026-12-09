@@ -21,7 +21,8 @@ le vocabulaire minimum, et pourquoi cela pose des enjeux géopolitiques, straté
 
 - **TypeScript + Vite**, site **statique** (pas de backend). Le résultat (`dist/`) doit s'ouvrir dans un navigateur sans Node.
 - **Globe.gl** (three.js) pour le globe et les arcs animés.
-- **SVG** (ou Canvas) pour les vues schématiques des niveaux bas (café, routeur, paquet).
+- **SVG** (ou Canvas) pour les illustrations des niveaux bas (café, routeur, vignette de la photo) ;
+  **HTML/CSS** pour les schémas surtout textuels (couches emboîtées du paquet).
 - Pas de framework UI lourd sans le demander d'abord.
 - **Globe stylisé, pas de texture photo** : océans unis, continents en polygones Natural Earth 110m
   (domaine public), style sobre et très contrasté pour rester lisible au projecteur.

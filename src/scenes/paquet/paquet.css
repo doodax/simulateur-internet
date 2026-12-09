@@ -1,0 +1,118 @@
+/* Scène « paquet » : un schéma en HTML/CSS, dessiné à largeur fixe puis mis à l'échelle (transform, calculé en JS)
+   pour tenir dans la place laissée par le panneau. Les couleurs viennent de style.ts (variables --fond, --bordure,
+   styles en ligne) ; les délais et durées sont fixés en ligne par dessin.ts (--delai, --duree). */
+.scene-paquet { position: absolute; inset: 0; overflow: hidden; color: #ece7da; font-family: system-ui, sans-serif; }
+.pq-cadre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  box-sizing: border-box;
+}
+.pq-exemple { font-weight: 500; font-style: italic; opacity: 0.8; white-space: nowrap; }
+
+/* Cadenas : icône SVG centrée sur son support */
+.pq-cadenas-icone { width: 100%; height: 100%; display: block; }
+.pq-cadenas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pq-cadenas .pq-cadenas-icone { width: 72px; height: 72px; filter: drop-shadow(0 0 6px #0b1528); }
+.pq-cadenas { animation: pq-entrer var(--duree) ease-out var(--delai) both; }
+.pq-cadenas-fixe { animation: none; }
+.pq-cadenas-fixe .pq-cadenas-icone { width: 26px; height: 26px; }
+
+/* Étape 2 : la photo rétrécit puis se brouille */
+.pq-photo { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 340px; justify-content: center; }
+.pq-vignette-zone { position: relative; display: flex; align-items: center; justify-content: center; }
+.pq-vignette { animation: pq-reduire var(--duree) ease-in-out var(--delai) both; }
+.pq-flou { animation: pq-flouter var(--duree) ease-in var(--delai) both; }
+.pq-flou svg { display: block; }
+.pq-flou-fixe { filter: blur(3px); animation: none; }
+.pq-taille { display: grid; font-size: 30px; font-weight: 700; text-align: center; }
+.pq-taille > * { grid-area: 1 / 1; }
+.pq-taille-avant { animation: pq-fondu-sortie var(--duree) ease-in-out var(--delai) both; }
+.pq-taille-apres { color: #ffc233; animation: pq-fondu-entree var(--duree) ease-in-out var(--delai) both; }
+.pq-legende { font-size: 24px; animation: pq-fondu-entree var(--duree) ease-out var(--delai) both; }
+
+/* Étape 3 : la photo chiffrée se découpe en paquets */
+.pq-bandeau { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pq-rangee { position: relative; display: flex; align-items: center; gap: 10px; }
+.pq-bloc-chiffre { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); animation: pq-fondu-sortie var(--duree) ease-in var(--delai) both; }
+.pq-tuile {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px solid #4a2a38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pq-ecarter var(--duree) ease-out var(--delai) both;
+}
+.pq-tuile .pq-cadenas-icone { width: 22px; height: 22px; }
+.pq-tuile-contour { position: absolute; inset: -4px; border-radius: 10px; border: 3px solid transparent; pointer-events: none; }
+.pq-vedette .pq-tuile-contour { animation: pq-mise-en-avant var(--duree) ease-out var(--delai) both; }
+.pq-total { font-size: 22px; font-weight: 600; animation: pq-fondu-entree var(--duree) ease-out var(--delai) both; }
+
+/* Les 4 couches emboîtées */
+.pq-couches { width: 100%; }
+.pq-couche {
+  box-sizing: border-box;
+  padding: 12px 20px 18px;
+  border: 2px solid var(--bordure);
+  border-radius: 16px;
+  background: var(--fond);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: pq-couche var(--duree) ease-out var(--delai) both;
+}
+.pq-couche > header { display: flex; align-items: center; gap: 14px; animation: pq-fondu-entree var(--duree) ease-out var(--delai) both; }
+.pq-titre { font-size: 17px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #9fb2d3; white-space: nowrap; }
+.pq-detail { margin-left: auto; font-size: 20px; text-align: right; }
+.pq-couche4 { border-radius: 14px; padding-bottom: 16px; }
+.pq-couche4 .pq-titre { color: #ffc233; }
+.pq-badge {
+  padding: 1px 12px;
+  border: 2px solid;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: pq-fondu-entree var(--duree) ease-out var(--delai) both;
+}
+.pq-contenu { display: flex; align-items: center; gap: 20px; min-height: 64px; animation: pq-fondu-entree var(--duree) ease-out var(--delai) both; }
+.pq-morceau {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 86px;
+  height: 64px;
+  border-radius: 8px;
+  border: 2px solid #4a2a38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pq-morceau .pq-cadenas-icone { width: 30px; height: 30px; }
+.pq-morceau.pq-vedette { border-color: #ffc233; }
+.pq-texte-chiffre { font-size: 21px; line-height: 1.35; }
+.pq-octets { font: 20px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #f3b3a8; }
+
+@keyframes pq-reduire { from { transform: scale(1); } to { transform: scale(var(--fin)); } }
+@keyframes pq-flouter { from { filter: blur(0); } to { filter: blur(7px); } }
+@keyframes pq-entrer { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes pq-fondu-entree { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pq-fondu-sortie { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pq-ecarter { from { opacity: 0; transform: translateX(var(--dx)) scale(0.5); } to { opacity: 1; transform: none; } }
+@keyframes pq-mise-en-avant { from { border-color: transparent; } to { border-color: #ffc233; } }
+@keyframes pq-couche { from { background-color: transparent; border-color: transparent; } }
+
+/* « Réduire les animations » : la scène s'affiche directement dans son état final.
+   Durée nulle + remplissage « both » : l'état final est appliqué tout de suite, sans mouvement. */
+.pq-fixe, .pq-fixe * { animation-duration: 0s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .scene-paquet, .scene-paquet * { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
